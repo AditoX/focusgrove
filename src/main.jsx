@@ -173,7 +173,8 @@ function Dashboard({ user, pinned, setPinned }) {
     [members, setMembers] = useState([]),
     [messages, setMessages] = useState([]);
   const messagesRef = useRef([]),
-    membersRef = useRef([]);
+    membersRef = useRef([]),
+    knownMessages = useRef(false);
   membersRef.current = members;
   const [toast, say] = useState(""),
     [busy, lock] = useState(false),
