@@ -610,16 +610,16 @@ function Dashboard({ user }) {
                           : "Off"}
                   </span>
                 </div>
-                <p>
-                  {shieldError ||
-                    (shield?.active
-                      ? "Instagram and listed adult sites are blocked. Other sites stay available."
-                      : shield
+                {(!shield?.active || shieldError) && (
+                  <p>
+                    {shieldError ||
+                      (shield
                         ? "Instagram and adult-site blocking starts with the timer."
                         : running && !timer.rest
                           ? "Timer running without a shield connection. Check the extension and refresh."
                           : "Block Instagram, adult sites and new private windows during focus.")}
-                </p>
+                  </p>
+                )}
                 <button className="soft wide" onClick={() => open("shield")}>
                   <Shield />
                   {shield ? "Manage shield" : "Set up shield"}
