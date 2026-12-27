@@ -16,7 +16,7 @@ FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The da
 
 Download the ZIP in Focus shield. Extract it, enable developer mode on the extensions page and use Load unpacked. Enable private access separately for automatic closure of newly opened private windows visible to the extension. Save work and close existing private windows first. Reload the deployed site to connect.
 
-The extension blocks Instagram and adult websites using a bundled snapshot of the HaGeZi NSFW domain list, distributed with its license in extension/LIST-LICENSE.txt. Other websites, including WhatsApp and YouTube, stay accessible. Domain lists can miss or misclassify sites. It checks tab URLs locally to redirect attention from existing tabs. It cannot filter content within allowed domains, other browser profiles, mobile apps or other devices. Pauses and breaks release the filter. If the site closes, the scheduled end still releases it. This is voluntary focus support.
+Focus Shield blocks Instagram during focus and can close new Incognito or Private windows. It also checks domains against a bundled HaGeZi blocklist, distributed with its license in extension/LIST-LICENSE.txt. Other websites, including WhatsApp and YouTube, stay accessible. Domain lists can miss or misclassify sites. It checks tab URLs locally to redirect attention from existing tabs. It cannot filter content within allowed domains, other browser profiles, mobile apps or other devices. Pauses and breaks release the filter. If the site closes, the scheduled end still releases it. This is voluntary focus support.
 
 Brave Tor needs [separate administrator setup](https://focusgrove-aditox.vercel.app/brave.html) and a browser restart. This policy affects the device independently of the timer.
 

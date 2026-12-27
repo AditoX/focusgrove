@@ -317,7 +317,7 @@ function Dashboard({ user }) {
   }, [timer]);
   const shieldError =
     shield?.error === "update"
-      ? "Update Focus Shield to version 1.2 and reload the extension."
+      ? "Update Focus Shield and reload the extension."
       : shield?.error === "rules"
         ? "The browser couldn’t apply the blocking rules. Reload the extension."
         : shield?.error
@@ -614,10 +614,12 @@ function Dashboard({ user }) {
                   <p>
                     {shieldError ||
                       (shield
-                        ? "Instagram and adult-site blocking starts with the timer."
+                        ? shield.private
+                          ? "Focus sessions block Instagram and close new Incognito windows."
+                          : "Focus sessions block Instagram. Enable Incognito access to close new private windows."
                         : running && !timer.rest
                           ? "Timer running without a shield connection. Check the extension and refresh."
-                          : "Block Instagram, adult sites and new private windows during focus.")}
+                          : "Set up Instagram blocking and Incognito protection during focus.")}
                   </p>
                 )}
                 <button className="soft wide" onClick={() => open("shield")}>
@@ -1140,9 +1142,9 @@ function ShieldSetup({ shield, error }) {
   return (
     <>
       <p>
-        During focus, the desktop extension blocks Instagram and known adult
-        websites. WhatsApp, YouTube and other sites stay available. Breaks and
-        pauses lift the filter.
+        During focus, the desktop extension blocks Instagram. With permission,
+        it also closes new Incognito or Private windows. WhatsApp and YouTube
+        stay available. Pausing or taking a break lifts the filter.
       </p>
       {error && <p role="alert">{error}</p>}
       {shield && !error ? (
@@ -1152,7 +1154,7 @@ function ShieldSetup({ shield, error }) {
         </p>
       ) : (
         <>
-          <a className="primary wide" href="/focus-shield.zip?v=1.2" download>
+          <a className="primary wide" href="/focus-shield.zip?v=1.2.1" download>
             <Download />
             Download extension
           </a>
@@ -1172,10 +1174,9 @@ function ShieldSetup({ shield, error }) {
       <details>
         <summary>How does the filter work?</summary>
         <p>
-          The extension checks domains locally against a bundled adult-site
-          list. The list can miss sites or misclassify them. It does not filter
-          individual videos or posts on other platforms. No browsing history is
-          sent.
+          The extension checks domains against a blocklist on your device. The
+          list can miss sites or misclassify them. It does not filter individual
+          videos or posts on other platforms. No browsing history is sent.
         </p>
       </details>
       <p>

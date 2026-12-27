@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FocusGrove Shield",
-  "version": "1.2",
-  "description": "Blocks Instagram and listed adult sites during focus. Closes new private windows when granted access.",
+  "version": "1.2.1",
+  "description": "Blocks Instagram during focus and closes new Incognito or Private windows with your permission.",
   "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs"],
   "background": {
     "service_worker": "worker.js"
