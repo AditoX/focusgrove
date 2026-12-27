@@ -1,0 +1,38 @@
+name: Test Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Desktop installers run ID
+        type: string
+        required: true
+permissions:
+  actions: read
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: FocusGrove-Windows
+          run-id: ${{ inputs.build }}
+          github-token: ${{ github.token }}
+      - name: Install, launch and check the app window
+        run: |
+          $directory = Join-Path $env:RUNNER_TEMP "FocusGrove"
+          Get-FileHash .\FocusGrove-x64-setup.exe
+          $setup = Start-Process .\FocusGrove-x64-setup.exe -ArgumentList "/S /D=$directory" -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Installer failed" }
+          $app = Start-Process "$directory\focusgrove.exe" -PassThru
+          for ($i=0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 1
+            $app.Refresh()
+            if ($app.HasExited) { throw "App exited unexpectedly" }
+            if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+          }
+          Start-Sleep -Seconds 4
+          $app.Refresh()
+          if ($app.HasExited -or $app.MainWindowHandle -eq 0 -or !$app.Responding) { throw "App window unavailable" }
+          Write-Host $app.MainWindowTitle
+          $app.CloseMainWindow()
