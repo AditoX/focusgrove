@@ -1,0 +1,145 @@
+import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  collection,
+  doc,
+  onSnapshot,
+  setDoc,
+  writeBatch,
+  runTransaction,
+  getDoc,
+  addDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  limit,
+  serverTimestamp,
+} from "firebase/firestore";
+import config from "./firebase.json";
+const app = initializeApp(config);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({
+    tabManager: persistentMultipleTabManager(),
+  }),
+});
+export const observe = (fn) => onAuthStateChanged(auth, fn);
+export const logout = () => signOut(auth);
+export async function login(mode, email, password, name) {
+  if (mode === "reset") return sendPasswordResetEmail(auth, email);
+  if (mode === "login")
+    return signInWithEmailAndPassword(auth, email, password);
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  await updateProfile(user, { displayName: name });
+  await setDoc(doc(db, "users", user.uid), { name }, { merge: true });
+}
+export const profile = (uid, data) =>
+  setDoc(doc(db, "users", uid), data, { merge: true });
+const list = (fn) => (snap) =>
+  fn(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
+export function listen(uid, setProfile, setSessions, setRooms, fail) {
+  const jobs = [
+    onSnapshot(doc(db, "users", uid), (d) => setProfile(d.data() || {}), fail),
+    onSnapshot(
+      collection(db, "users", uid, "sessions"),
+      list(setSessions),
+      fail,
+    ),
+    onSnapshot(
+      collection(db, "users", uid, "rooms"),
+      { includeMetadataChanges: true },
+      (snap) => {
+        // Wait for the membership batch before opening protected listeners.
+        setRooms(
+          snap.docs
+            .filter((d) => !d.metadata.hasPendingWrites)
+            .map((d) => ({ ...d.data(), id: d.id })),
+        );
+      },
+      fail,
+    ),
+  ];
+  return () => jobs.forEach((stop) => stop());
+}
+export async function save(uid, items) {
+  for (let i = 0; i < items.length; i += 400) {
+    const batch = writeBatch(db);
+    items
+      .slice(i, i + 400)
+      .forEach((s) => batch.set(doc(db, "users", uid, "sessions", s.id), s));
+    await batch.commit();
+  }
+}
+export async function enter(uid, member, name, invite) {
+  const code =
+    invite ||
+    Array.from(
+      crypto.getRandomValues(new Uint8Array(12)),
+      (v) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v % 32],
+    ).join("");
+  const group = doc(db, "groups", code);
+  const batch = writeBatch(db);
+  if (invite) {
+    const snap = await getDoc(group);
+    if (!snap.exists()) throw Error("Check your invite code.");
+    name = snap.data().name;
+  } else batch.set(group, { name, owner: uid });
+  batch.set(doc(group, "members", uid), member);
+  batch.set(doc(db, "users", uid, "rooms", code), { name });
+  await batch.commit();
+  return code;
+}
+export async function leave(uid, id) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, "groups", id, "members", uid));
+  batch.delete(doc(db, "users", uid, "rooms", id));
+  await batch.commit();
+}
+export const score = (uid, id, data) =>
+  setDoc(doc(db, "groups", id, "members", uid), data);
+export function watchGroup(id, members, messages, fail) {
+  const a = onSnapshot(
+    collection(db, "groups", id, "members"),
+    list(members),
+    fail,
+  );
+  const b = onSnapshot(
+    query(
+      collection(db, "groups", id, "messages"),
+      orderBy("at", "desc"),
+      limit(80),
+    ),
+    list(messages),
+    fail,
+  );
+  return () => {
+    a();
+    b();
+  };
+}
+export const post = (uid, id, text) =>
+  addDoc(collection(db, "groups", id, "messages"), {
+    uid,
+    text,
+    at: serverTimestamp(),
+  });
+export const remove = (id, msg) =>
+  deleteDoc(doc(db, "groups", id, "messages", msg));
+
+export const importGoal = (uid, goal) =>
+  runTransaction(db, async (tx) => {
+    const path = doc(db, "users", uid);
+    const docSnap = await tx.get(path);
+    if (!docSnap.data()?.goal) tx.set(path, { goal }, { merge: true });
+  });

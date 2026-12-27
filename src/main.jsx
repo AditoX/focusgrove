@@ -1,0 +1,1090 @@
+import React, { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import "@fontsource-variable/manrope";
+import "./style.css";
+import {
+  Timer,
+  ChartNoAxesColumn,
+  Users,
+  Trophy,
+  Settings2,
+  CalendarDays,
+  Sun,
+  Play,
+  Pause,
+  RotateCcw,
+  Maximize,
+  Minimize,
+  Target,
+  Pencil,
+  ShieldCheck,
+  ChevronRight,
+  ChevronLeft,
+  ArrowRight,
+  Plus,
+  X,
+  LogOut,
+  Send,
+  Copy,
+  Trash2,
+  SkipForward,
+  LogIn,
+  Clock3,
+  Square,
+  Shield,
+  Download,
+  UserRound,
+} from "lucide-react";
+import * as cloud from "./cloud";
+import {
+  dayOf,
+  weekOf,
+  date,
+  defaults,
+  duration,
+  clock,
+  total,
+  fresh,
+  elapsed,
+  pause,
+  entries,
+  next,
+} from "./time";
+const read = (key, fallback) =>
+  JSON.parse(localStorage.getItem("fg:" + key) || "null") ?? fallback;
+function store(key, value) {
+  localStorage.setItem("fg:" + key, JSON.stringify(value));
+  return value;
+}
+const titles = ["Focus", "Statistics", "Groups", "Leaderboard"];
+const icons = [Timer, ChartNoAxesColumn, Users, Trophy];
+const Icon = ({ title, icon: I, fn, cls = "" }) => (
+  <button
+    className={"icon " + cls}
+    title={title}
+    aria-label={title}
+    onClick={fn}
+  >
+    <I size={19} />
+  </button>
+);
+function Modal({ title, close, children }) {
+  const el = useRef();
+  useEffect(() => {
+    const d = el.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      ref={el}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === el.current) close();
+      }}
+    >
+      <div className="dialog">
+        <div className="row">
+          <h2>{title}</h2>
+          <Icon title="Close" icon={X} fn={close} />
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function App() {
+  const [user, setUser] = useState(undefined);
+  useEffect(() => cloud.observe(setUser), []);
+  if (user === undefined)
+    return (
+      <div className="loading">
+        <img src="/grove.svg" width="54" alt="Loading FocusGrove" />
+      </div>
+    );
+  return <Dashboard key={user?.uid || "guest"} user={user} />;
+}
+function Dashboard({ user }) {
+  const uid = user?.uid,
+    key = "timer:" + (uid || "guest");
+  const [prefs, setPrefs] = useState(() => read("prefs", defaults)),
+    [timer, setTimer] = useState(() => read(key, fresh(prefs)));
+  const [now, tick] = useState(Date.now()),
+    [page, go] = useState(0),
+    [modal, open] = useState(""),
+    [large, expand] = useState(false);
+  const [profile, setProfile] = useState(() => (uid ? {} : read("guest", {}))),
+    [sessions, setSessions] = useState(() => (uid ? [] : read("sessions", [])));
+  const [loaded, ready] = useState(false);
+  const [rooms, setRooms] = useState([]),
+    [selected, select] = useState(""),
+    [members, setMembers] = useState([]),
+    [messages, setMessages] = useState([]);
+  const [toast, say] = useState(""),
+    [busy, lock] = useState(false),
+    [error, err] = useState(""),
+    [shield, connect] = useState(null);
+  const today = dayOf(now),
+    week = weekOf(today),
+    goal = profile.goal || 120,
+    name = profile.name || user?.displayName || "Student";
+  const room = rooms.find((g) => g.id === selected) || rooms[0];
+  const live = entries(timer, now),
+    all = sessions.concat(live),
+    dayTime = total(all, today),
+    weekTime = total(sessions, week, 7);
+  const member = { name, week, seconds: Math.min(604800, weekTime) };
+  const ranked = members
+    .map((m) => ({ ...m, seconds: m.week === week ? m.seconds : 0 }))
+    .sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
+  const left = timer.left - elapsed(timer, now),
+    running = !!timer.started,
+    active = timer.left < timer.length || running;
+  function update(t) {
+    setTimer(store(key, t));
+    tick(Date.now());
+  }
+  function change(data) {
+    if (uid) cloud.profile(uid, data).catch(fail);
+    else setProfile(store("guest", { ...profile, ...data }));
+  }
+  function fail(e) {
+    console.error(e);
+    say("Could not sync. Check your connection and try again.");
+  }
+  function finish(complete) {
+    const items = entries(timer, Date.now());
+    if (items.length) {
+      if (uid) cloud.save(uid, items).catch(fail);
+      else setSessions(store("sessions", [...read("sessions", []), ...items]));
+    }
+    update(
+      complete ? next(timer, prefs) : fresh(prefs, timer.mode, timer.round),
+    );
+    say(
+      timer.rest
+        ? "Ready for another round."
+        : items.length
+          ? duration(items.reduce((a, b) => a + b.seconds, 0)) +
+            " of focus saved."
+          : "Timer reset.",
+    );
+    open("");
+  }
+  useEffect(() => {
+    function sync(e) {
+      if (e.key === "fg:" + key) setTimer(read(key, fresh(prefs)));
+      if (e.key === "fg:sessions" && !uid) setSessions(read("sessions", []));
+    }
+    function esc(e) {
+      if (e.key === "Escape" && !document.querySelector("dialog"))
+        expand(false);
+    }
+    const id = setInterval(() => tick(Date.now()), 500);
+    window.addEventListener("storage", sync);
+    window.addEventListener("keydown", esc);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("keydown", esc);
+    };
+  }, []);
+  useEffect(() => {
+    if (!uid) return;
+    const guest = read("sessions", []),
+      old = read("guest", {});
+    if (guest.length)
+      cloud
+        .save(uid, guest)
+        .then(() => localStorage.removeItem("fg:sessions"))
+        .catch(fail);
+    if (old.goal)
+      cloud
+        .importGoal(uid, old.goal)
+        .then(() => localStorage.removeItem("fg:guest"))
+        .catch(fail);
+    return cloud.listen(
+      uid,
+      setProfile,
+      (rows) => {
+        setSessions(rows);
+        ready(true);
+      },
+      setRooms,
+      fail,
+    );
+  }, []);
+  useEffect(() => {
+    if (uid && loaded)
+      rooms.forEach((r) => cloud.score(uid, r.id, member).catch(fail));
+  }, [weekTime, week, name, rooms, loaded]);
+  useEffect(() => {
+    setMembers([]);
+    setMessages([]);
+    if (room) return cloud.watchGroup(room.id, setMembers, setMessages, fail);
+  }, [room?.id]);
+  useEffect(() => {
+    if (running && !left) finish(true);
+  }, [left, running]);
+  useEffect(() => {
+    if (toast) {
+      let id = setTimeout(() => say(""), 3600);
+      return () => clearTimeout(id);
+    }
+  }, [toast]);
+  useEffect(() => {
+    err("");
+  }, [modal]);
+  useEffect(() => {
+    document.title =
+      (running ? clock(left) + " · " : "") + "FocusGrove · " + titles[page];
+  }, [left, running, page]);
+  useEffect(() => {
+    const until =
+      running && !timer.rest ? timer.started + timer.left * 1000 : 0;
+    function signal() {
+      window.postMessage({ type: "fg-session", until }, location.origin);
+    }
+    function receive(e) {
+      if (
+        e.source === window &&
+        e.origin === location.origin &&
+        e.data?.type === "fg-status"
+      )
+        connect(e.data);
+    }
+    window.addEventListener("message", receive);
+    signal();
+    const id = setInterval(signal, 5000);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("message", receive);
+    };
+  }, [timer]);
+  const hour = new Date(now + 19800000).getUTCHours();
+  const modals = {
+    goal: "Daily target",
+    prefs: "Timer settings",
+    login: "Welcome back",
+    signup: "Create an account",
+    reset: "Reset password",
+    account: "Your account",
+    stop: "End this session?",
+    create: "Create a group",
+    join: "Join a group",
+    leave: "Leave this group?",
+    shield: "Focus shield",
+  };
+  async function submit(e) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    lock(true);
+    err("");
+    try {
+      if (modal === "prefs") {
+        const p = Object.fromEntries(
+          Object.keys(defaults).map((k) => [k, +f[k]]),
+        );
+        setPrefs(store("prefs", p));
+        update(fresh(p, timer.mode, timer.round, timer.rest));
+      } else if (modal === "goal") {
+        change({ goal: +f.goal });
+        say("Daily target updated.");
+      } else if (["login", "signup", "reset"].includes(modal)) {
+        if (modal === "signup" && !f.name.trim())
+          throw Error("Choose a display name.");
+        await cloud.login(modal, f.email.trim(), f.password, f.name?.trim());
+        if (modal === "reset") say("Check your inbox for a reset link.");
+      } else if (["create", "join"].includes(modal)) {
+        if (!f.value.trim()) throw Error("Enter a group name or invite code.");
+        select(
+          await cloud.enter(
+            uid,
+            member,
+            f.value.trim(),
+            modal === "join" ? f.value.trim().toUpperCase() : null,
+          ),
+        );
+        go(2);
+      } else if (modal === "leave") {
+        await cloud.leave(uid, room.id);
+        select("");
+      } else if (modal === "account") {
+        if (!f.name.trim()) throw Error("Choose a display name.");
+        change({ name: f.name.trim() });
+      }
+      open("");
+    } catch (e) {
+      err(
+        {
+          "auth/invalid-credential": "Check your email and password.",
+          "auth/email-already-in-use": "This email already has an account.",
+          "auth/too-many-requests": "Please wait before trying again.",
+          "auth/network-request-failed": "Check your connection.",
+        }[e.code] ||
+          (e.code ? "Could not complete this request. Try again." : e.message),
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  const guard = (fn) =>
+    active ? say("Finish or reset the current timer first.") : fn();
+  const groupAction = (m) => (uid ? open(m) : guard(() => open("login")));
+  const actionNames = {
+    prefs: "Save settings",
+    goal: "Save target",
+    login: "Log in",
+    signup: "Sign up",
+    reset: "Send reset link",
+    account: "Save changes",
+    create: "Create group",
+    join: "Join group",
+    leave: "Leave group",
+  };
+  const timerCard = (
+    <section className={"scene " + (large ? "large" : "")}>
+      <div className="timerbar">
+        <Icon
+          title="Timer settings"
+          icon={Settings2}
+          fn={() => guard(() => open("prefs"))}
+        />
+        <div className="modes">
+          {["pomodoro", "focus"].map((m, i) => (
+            <button
+              key={m}
+              className={timer.mode === m ? "on" : ""}
+              onClick={() =>
+                timer.mode !== m && guard(() => update(fresh(prefs, m)))
+              }
+            >
+              {i ? "Focus timer" : "Pomodoro"}
+            </button>
+          ))}
+        </div>
+        <Icon
+          title={large ? "Exit full screen" : "Full screen"}
+          icon={large ? Minimize : Maximize}
+          fn={() => expand(!large)}
+        />
+      </div>
+      <div className="time" role="timer">
+        {clock(left)}
+      </div>
+      <div className="round">
+        {timer.mode === "pomodoro" ? (
+          <>
+            {[1, 2, 3, 4].map((n) => (
+              <i key={n} className={n <= timer.round ? "lit" : ""} />
+            ))}
+            <span>
+              {timer.rest
+                ? timer.round === 4
+                  ? "Long break"
+                  : "Short break"
+                : "Session " + timer.round + " of 4"}
+            </span>
+          </>
+        ) : (
+          <span>
+            {running ? "Focusing" : active ? "Paused" : "Single session"}
+          </span>
+        )}
+      </div>
+      <div className="controls">
+        <button
+          className="primary start"
+          onClick={() =>
+            update(
+              running
+                ? pause(timer, Date.now())
+                : {
+                    ...timer,
+                    id: timer.id || crypto.randomUUID(),
+                    started: Date.now(),
+                  },
+            )
+          }
+        >
+          {running ? (
+            <Pause fill="currentColor" />
+          ) : (
+            <Play fill="currentColor" />
+          )}
+          {running
+            ? "Pause"
+            : active
+              ? "Resume"
+              : timer.rest
+                ? "Start break"
+                : "Start focus"}
+        </button>
+        <Icon
+          title={
+            timer.rest ? "Skip break" : active ? "End session" : "Reset timer"
+          }
+          icon={timer.rest ? SkipForward : active ? Square : RotateCcw}
+          fn={() =>
+            timer.rest
+              ? finish(true)
+              : active
+                ? open("stop")
+                : (update(fresh(prefs, timer.mode)), say("Timer reset."))
+          }
+        />
+      </div>
+    </section>
+  );
+  return (
+    <>
+      <header>
+        <div className="wrap row">
+          <button className="brand" onClick={() => go(0)}>
+            <img src="/grove.svg" alt="" />
+            FocusGrove
+          </button>
+          <nav>
+            {titles.map((t, i) => {
+              const I = icons[i];
+              return (
+                <button
+                  className={page === i ? "chosen" : ""}
+                  key={t}
+                  onClick={() => go(i)}
+                >
+                  <I />
+                  {t}
+                </button>
+              );
+            })}
+          </nav>
+          <button
+            className="account"
+            onClick={() => guard(() => open(uid ? "account" : "login"))}
+          >
+            {uid ? (
+              <>
+                <UserRound />
+                {name.slice(0, 14)}
+              </>
+            ) : (
+              <>
+                <LogIn />
+                Log in
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="row heading">
+          <h1>
+            {page ? (
+              titles[page]
+            ) : (
+              <>
+                Good{" "}
+                {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}
+                {profile.name ? ", " + name.split(" ")[0] : ""}!{" "}
+                <Sun className="sun" />
+              </>
+            )}
+          </h1>
+          {running && page ? (
+            <button className="soft" onClick={() => go(0)}>
+              <Timer />
+              {clock(left)}
+            </button>
+          ) : (
+            <span className="date">
+              <CalendarDays />
+              {date(today, { weekday: "long", month: "long", day: "numeric" })}
+            </span>
+          )}
+        </div>
+        {page === 0 ? (
+          <div className="grid">
+            {timerCard}
+            <aside>
+              <section className="card goal">
+                <div className="row">
+                  <h2>
+                    <Target />
+                    Daily target
+                  </h2>
+                  <Icon
+                    icon={Pencil}
+                    title="Edit daily target"
+                    fn={() => open("goal")}
+                  />
+                </div>
+                <Progress value={dayTime} goal={goal} />
+              </section>
+              <section className="card shield">
+                <div className="row">
+                  <h2>
+                    <ShieldCheck />
+                    Focus shield
+                  </h2>
+                  <span className={"badge " + (shield ? "ok" : "")}>
+                    {shield?.active ? "Active" : shield ? "Ready" : "Off"}
+                  </span>
+                </div>
+                <p>
+                  {shield?.active
+                    ? "Only approved study sites are available."
+                    : shield
+                      ? "Your study-site filter starts with the timer."
+                      : "Block distracting sites and private windows during focus sessions."}
+                </p>
+                <button className="soft wide" onClick={() => open("shield")}>
+                  <Shield />
+                  {shield ? "Manage shield" : "Set up shield"}
+                  <ChevronRight />
+                </button>
+              </section>
+            </aside>
+            <Week {...{ all, today, week, goal }} more={() => go(1)} />
+            <section className="card groups">
+              <div className="row">
+                <h2>
+                  <Users />
+                  Study groups
+                </h2>
+                <Icon
+                  title="Open groups"
+                  icon={ChevronRight}
+                  fn={() => go(2)}
+                />
+              </div>
+              {room ? (
+                <>
+                  <h3>{room.name}</h3>
+                  <Ranks rows={ranked.slice(0, 3)} uid={uid} />
+                  <button className="link" onClick={() => go(2)}>
+                    Open group chat <ArrowRight />
+                  </button>
+                </>
+              ) : (
+                <Empty mini action={groupAction} />
+              )}
+            </section>
+          </div>
+        ) : page === 1 ? (
+          <>
+            <Week {...{ all, today, week, goal }} />
+            <section className="card history">
+              <h2>
+                <Clock3 />
+                Session history
+              </h2>
+              {sessions.length ? (
+                [...sessions]
+                  .sort((a, b) => b.at - a.at)
+                  .map((s) => (
+                    <div className="line row" key={s.id}>
+                      <b>{s.mode === "focus" ? "Focus timer" : "Pomodoro"}</b>
+                      <span>
+                        {date(s.day, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
+                      <strong>{duration(s.seconds)}</strong>
+                    </div>
+                  ))
+              ) : (
+                <p>Finish a focus session to see it here.</p>
+              )}
+            </section>
+          </>
+        ) : !room ? (
+          <section className="card empty">
+            <Empty action={groupAction} />
+          </section>
+        ) : (
+          <>
+            <div className="row roombar">
+              <select
+                aria-label="Study group"
+                value={room.id}
+                onChange={(e) => select(e.target.value)}
+              >
+                {rooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+              <button className="soft" onClick={() => open("create")}>
+                <Plus />
+                Create group
+              </button>
+              <button className="soft" onClick={() => open("join")}>
+                Join group
+              </button>
+            </div>
+            <div className={page === 2 ? "grid rooms" : ""}>
+              {page === 2 && (
+                <Chat
+                  {...{ messages, members, uid, room, fail }}
+                  key={room.id}
+                />
+              )}
+              <section className="card">
+                <h2>
+                  <Trophy />
+                  Weekly rankings
+                </h2>
+                <p>
+                  {room.name} · {date(week)} – {date(week + 6)}
+                </p>
+                <Ranks rows={ranked} uid={uid} />
+                <p>
+                  Ranked by saved focus time. Resets Sunday at midnight IST.
+                </p>
+                {page === 2 ? (
+                  <>
+                    <button
+                      className="soft wide"
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(room.id)
+                          .then(() => say("Invite code copied."))
+                          .catch(() => say(room.id))
+                      }
+                    >
+                      {room.id}
+                      <Copy />
+                    </button>
+                    <button className="link" onClick={() => open("leave")}>
+                      Leave group
+                    </button>
+                  </>
+                ) : (
+                  <button className="link" onClick={() => go(2)}>
+                    Open group chat <ArrowRight />
+                  </button>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+      </main>
+      {modal && (
+        <Modal title={modals[modal]} close={() => open("")} key={modal}>
+          {modal === "stop" ? (
+            <>
+              <p>Save your focused time or discard this session.</p>
+              <button className="primary wide" onClick={() => finish(false)}>
+                Save and finish
+              </button>
+              <button
+                className="link"
+                onClick={() => {
+                  update(fresh(prefs, timer.mode, timer.round));
+                  open("");
+                }}
+              >
+                Discard session
+              </button>
+            </>
+          ) : modal === "shield" ? (
+            <ShieldSetup shield={shield} />
+          ) : (
+            <form onSubmit={submit}>
+              {modal === "goal" && (
+                <>
+                  <p>Choose how much focused study time to aim for each day.</p>
+                  <label>
+                    Minutes per day
+                    <input
+                      name="goal"
+                      type="number"
+                      min="1"
+                      max="1440"
+                      required
+                      defaultValue={goal}
+                    />
+                  </label>
+                </>
+              )}
+              {modal === "prefs" &&
+                Object.keys(defaults).map((k, i) => (
+                  <label key={k}>
+                    {
+                      [
+                        "Pomodoro",
+                        "Short break",
+                        "Long break after 4 rounds",
+                        "Focus timer",
+                      ][i]
+                    }{" "}
+                    (minutes)
+                    <input
+                      type="number"
+                      min="1"
+                      max="240"
+                      required
+                      name={k}
+                      defaultValue={prefs[k]}
+                    />
+                  </label>
+                ))}
+              {["login", "signup", "reset"].includes(modal) && (
+                <>
+                  <p>
+                    {modal === "reset"
+                      ? "Enter your account email."
+                      : "Save your focus time and study with friends."}
+                  </p>
+                  {modal === "signup" && (
+                    <label>
+                      Display name
+                      <input
+                        required
+                        name="name"
+                        maxLength="32"
+                        placeholder="Choose a nickname"
+                      />
+                    </label>
+                  )}
+                  <label>
+                    Email
+                    <input
+                      required
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                    />
+                  </label>
+                  {modal !== "reset" && (
+                    <label>
+                      Password
+                      <input
+                        required
+                        type="password"
+                        name="password"
+                        minLength="6"
+                        autoComplete={
+                          modal === "signup"
+                            ? "new-password"
+                            : "current-password"
+                        }
+                      />
+                    </label>
+                  )}
+                </>
+              )}
+              {modal === "account" && (
+                <>
+                  <p>{user.email}</p>
+                  <label>
+                    Display name
+                    <input
+                      name="name"
+                      defaultValue={name}
+                      required
+                      maxLength="32"
+                    />
+                  </label>
+                </>
+              )}
+              {modal === "leave" && (
+                <p>
+                  Your ranking will be removed. Your messages will remain in the
+                  chat.
+                </p>
+              )}
+              {["create", "join"].includes(modal) && (
+                <>
+                  <p>
+                    Your group sees your display name, weekly focus time and
+                    chat messages. Only share the invite code with friends.
+                  </p>
+                  <label>
+                    {modal === "create" ? "Group name" : "Invite code"}
+                    <input
+                      required
+                      name="value"
+                      maxLength={modal === "create" ? 40 : 12}
+                      pattern={modal === "join" ? "[A-Za-z0-9]{12}" : undefined}
+                    />
+                  </label>
+                </>
+              )}
+              {error && <p role="alert">{error}</p>}
+              <button className="primary wide" disabled={busy}>
+                {busy ? "Please wait…" : actionNames[modal]}
+              </button>
+            </form>
+          )}
+          {modal === "login" && (
+            <div className="row">
+              <button className="link" onClick={() => open("signup")}>
+                Create account
+              </button>
+              <button className="link" onClick={() => open("reset")}>
+                Forgot password?
+              </button>
+            </div>
+          )}
+          {["signup", "reset"].includes(modal) && (
+            <button className="link" onClick={() => open("login")}>
+              Back to login
+            </button>
+          )}
+          {modal === "account" && (
+            <button className="link" onClick={cloud.logout}>
+              <LogOut />
+              Log out
+            </button>
+          )}
+        </Modal>
+      )}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+    </>
+  );
+}
+function Progress({ value, goal }) {
+  const pct = Math.min(100, Math.floor((value / (goal * 60)) * 100));
+  return (
+    <div className="progress">
+      <div className="ring">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" />
+          <circle
+            className="fill"
+            cx="50"
+            cy="50"
+            r="44"
+            pathLength="100"
+            strokeDasharray={pct + " 100"}
+          />
+        </svg>
+        <strong>{pct}%</strong>
+      </div>
+      <div>
+        <div className="amount">
+          {duration(value)} <span>/ {duration(goal * 60)}</span>
+        </div>
+        <p>{pct === 100 ? "Daily target reached!" : "Focused today"}</p>
+      </div>
+    </div>
+  );
+}
+function Week({ all, today, week, goal, more }) {
+  const [offset, set] = useState(0),
+    start = week + offset * 7;
+  const days = Array.from({ length: 7 }, (_, i) => total(all, start + i));
+  const max = Math.max(...days, goal * 60),
+    sum = total(all, start, 7);
+  return (
+    <section className="card week">
+      <div className="row">
+        <h2>
+          <ChartNoAxesColumn />
+          {offset ? "Past week" : "This week"}
+        </h2>
+        {more ? (
+          <button className="link" onClick={more}>
+            View stats <ArrowRight />
+          </button>
+        ) : (
+          <div className="row">
+            <Icon
+              title="Previous week"
+              icon={ChevronLeft}
+              fn={() => set(offset - 1)}
+            />
+            <span>
+              {date(start)} – {date(start + 6)}
+            </span>
+            {offset < 0 && (
+              <Icon
+                title="Next week"
+                icon={ChevronRight}
+                fn={() => set(offset + 1)}
+              />
+            )}
+          </div>
+        )}
+      </div>
+      <div className="summary">
+        <strong>{duration(sum)}</strong> total focus <i />
+        {days.filter((x) => x >= goal * 60).length} of 7 targets met
+      </div>
+      <div className="bars">
+        {days.map((s, i) => (
+          <div className={start + i === today ? "today" : ""} key={i}>
+            <div className="track" title={duration(s)}>
+              <div style={{ height: (100 * s) / max + "%" }} />
+              {s > 0 && <small>{duration(s)}</small>}
+            </div>
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i]}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+function Empty({ mini, action }) {
+  return (
+    <div className="groupempty">
+      <img src="/camp.svg" alt="" />
+      {!mini && <h2>Study with friends</h2>}
+      <p>
+        {mini
+          ? "Focus together and compete with friends."
+          : "Create a private group or join one with an invite code to chat and compare weekly focus time."}
+      </p>
+      <div>
+        <button className="soft" onClick={() => action("create")}>
+          <Plus />
+          Create group
+        </button>
+        <button className="link" onClick={() => action("join")}>
+          Join group
+        </button>
+      </div>
+    </div>
+  );
+}
+function Ranks({ rows, uid }) {
+  return rows.map((m) => (
+    <div className="rank line" key={m.id}>
+      <b>#{rows.findIndex((r) => r.seconds === m.seconds) + 1}</b>
+      <span>
+        {m.name}
+        {uid === m.id ? " (you)" : ""}
+      </span>
+      <strong>{duration(m.seconds)}</strong>
+    </div>
+  ));
+}
+function Chat({ messages, members, uid, room, fail }) {
+  const list = useRef();
+  useEffect(() => {
+    list.current.scrollTop = list.current.scrollHeight;
+  }, [messages]);
+  return (
+    <section className="card">
+      <h2>
+        <Users />
+        {room.name}
+      </h2>
+      <p>
+        {members.length} {members.length === 1 ? "member" : "members"} · Group
+        chat
+      </p>
+      <div className="messages" ref={list}>
+        {!messages.length && <p>What are you working on today?</p>}
+        {[...messages].reverse().map((m) => (
+          <article key={m.id}>
+            <div className="row">
+              <b>
+                {members.find((u) => u.id === m.uid)?.name || "Former member"}
+              </b>
+              <small>
+                {m.at
+                  ?.toDate()
+                  .toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+              </small>
+              {m.uid === uid && (
+                <Icon
+                  title="Delete message"
+                  icon={Trash2}
+                  fn={() => cloud.remove(room.id, m.id).catch(fail)}
+                />
+              )}
+            </div>
+            {m.text}
+          </article>
+        ))}
+      </div>
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const input = e.target.elements.text;
+          if (input.value.trim()) {
+            cloud.post(uid, room.id, input.value.trim()).catch(fail);
+            input.value = "";
+          }
+        }}
+      >
+        <input
+          name="text"
+          required
+          maxLength="500"
+          aria-label="Message"
+          placeholder="Send a message…"
+        />
+        <button className="primary" aria-label="Send">
+          <Send />
+        </button>
+      </form>
+    </section>
+  );
+}
+function ShieldSetup({ shield }) {
+  return (
+    <>
+      <p>
+        During focus, the desktop extension limits browsing to approved study
+        sites. Instagram and unlisted sites, including adult sites, are blocked.
+        Breaks and pauses lift the filter.
+      </p>
+      {shield ? (
+        <p>
+          Extension connected. Private window access{" "}
+          {shield.private ? "enabled" : "missing"}.
+        </p>
+      ) : (
+        <>
+          <a className="primary wide" href="/focus-shield.zip" download>
+            <Download />
+            Download extension
+          </a>
+          <p>
+            Unzip the file. In Chrome or Brave, open Extensions, enable
+            Developer mode, choose Load unpacked and select the extracted
+            folder. Refresh this page.
+          </p>
+        </>
+      )}
+      <details>
+        <summary>Which sites stay available?</summary>
+        <p>
+          FocusGrove, Khan Academy, Wikipedia, OpenStax, Desmos, Coursera, edX,
+          MIT OpenCourseWare, NCERT, SWAYAM and Google Classroom, Docs, Drive,
+          Scholar and Accounts. Other sites and embedded frames are restricted.
+          Content on approved sites is not filtered. The extension checks tab
+          addresses on your device and sends no browsing history.
+        </p>
+      </details>
+      <p>
+        Enable “Allow in Incognito” or “Allow in Private” in extension details
+        to close new private windows automatically. Save work and close existing
+        private windows before studying.
+      </p>
+      <p>
+        Brave Tor windows require a separate browser policy. See the{" "}
+        <a href="/brave.html" target="_blank" rel="noreferrer">
+          Brave setup guide
+        </a>
+        .
+      </p>
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);

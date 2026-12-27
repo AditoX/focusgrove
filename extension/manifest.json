@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "FocusGrove Shield",
+  "version": "1.0",
+  "description": "Restricts browsing to study sites during a FocusGrove timer. Closes newly opened private windows when granted access.",
+  "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs"],
+  "background": { "service_worker": "worker.js" },
+  "incognito": "spanning",
+  "content_scripts": [
+    {
+      "matches": ["https://focusgrove-aditox.vercel.app/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

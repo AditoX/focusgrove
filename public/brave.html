@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Brave setup · FocusGrove</title>
+  <style>
+    body {
+      max-width: 650px;
+      margin: 5vh auto;
+      padding: 20px;
+      background: #f6f8f3;
+      color: #173e2c;
+      font: 17px/1.6 system-ui;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: #21623c;
+    }
+    h2 {
+      font-size: 21px;
+    }
+  </style>
+  <a href="/">← FocusGrove</a>
+  <h1>Study mode in Brave</h1>
+  <p>
+    The extension blocks unapproved web pages during a focus timer. If you allow
+    private access, it also closes new private windows visible to it. Close
+    existing private windows before you start. An extension cannot reliably
+    control Brave’s Tor windows.
+  </p>
+  <h2>For a device administrator</h2>
+  <p>
+    To disable both kinds of private window for a study period, apply the
+    following mandatory policies before the session. These settings affect all
+    Brave users on this device, independently of the timer.
+  </p>
+  <p><a href="brave-study.json" download>Download the Linux policy file</a></p>
+  <ol>
+    <li>
+      On a Linux device you manage, check for conflicts with existing policies.
+      Place the downloaded file as
+      <code>/etc/brave/policies/managed/brave-study.json</code> with
+      administrator ownership. Keep any existing files intact.
+    </li>
+    <li>
+      Save work, quit Brave completely and reopen it. Check
+      <code>brave://policy</code> for <code>TorDisabled = true</code> and
+      <code>IncognitoModeAvailability = 1</code>. Verify both private window
+      options are disabled before starting.
+    </li>
+    <li>
+      After studying, the administrator should remove only the file they added
+      and restart Brave to restore the previous settings.
+    </li>
+  </ol>
+  <p>
+    For other platforms see
+    <a
+      href="https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy"
+      >Brave’s group policy documentation</a
+    >.
+  </p>
+</html>
