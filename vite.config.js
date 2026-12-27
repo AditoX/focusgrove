@@ -1,3 +1,4 @@
+import { webShell } from "./scripts/web-shell.js";
 import { copyFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
@@ -15,5 +16,24 @@ export default defineConfig(({ mode }) =>
           },
         ],
       }
-    : {},
+    : {
+        build: {
+          rolldownOptions: { input: ["index.html", "download/index.html"] },
+        },
+        plugins: [
+          webShell(),
+          {
+            name: "web-install",
+            transformIndexHtml() {
+              return [
+                {
+                  tag: "link",
+                  attrs: { rel: "manifest", href: "/manifest.webmanifest" },
+                  injectTo: "head",
+                },
+              ];
+            },
+          },
+        ],
+      },
 );

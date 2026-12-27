@@ -58,6 +58,7 @@ import {
   next,
 } from "./time";
 const desktop = isTauri();
+if (import.meta.env.MODE !== "desktop") import("./web-install");
 const read = (key, fallback) =>
   JSON.parse(localStorage.getItem("fg:" + key) || "null") ?? fallback;
 function store(key, value) {
@@ -548,6 +549,16 @@ function Dashboard({ user, pinned, setPinned }) {
             })}
           </nav>
           <div className="row account-actions">
+            {!desktop && (
+              <a
+                className="icon get-app"
+                href="/download/"
+                title="Download FocusGrove"
+                aria-label="Download FocusGrove"
+              >
+                <Download />
+              </a>
+            )}
             {desktop && (
               <Icon
                 title={pinned ? "Unpin window" : "Keep window on top"}
@@ -567,7 +578,7 @@ function Dashboard({ user, pinned, setPinned }) {
               {uid ? (
                 <>
                   <UserRound />
-                  {name.slice(0, 14)}
+                  <span>{name.slice(0, 14)}</span>
                 </>
               ) : (
                 <>

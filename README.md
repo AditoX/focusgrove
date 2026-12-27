@@ -12,6 +12,14 @@ FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The da
 - Each week starts Sunday at midnight in Asia/Kolkata, anchored to December 27, 2026. Scores reset without removing past sessions. The chart compares each day to your current target.
 - Sign up with an email and password. Create a group and privately share its 12-character code. Anyone with the code and an account can join. Members see display names, weekly scores and the latest 80 messages. Delete your messages before leaving if needed. Rankings use self-reported time and are intended for friendly competition.
 
+## Desktop downloads
+
+[Download FocusGrove](https://focusgrove-aditox.vercel.app/download/) for Windows x64, macOS on Intel or Apple silicon, or Linux x86-64. On Linux, install GTK 3 and WebKitGTK 4.1. Use the DEB or RPM with the distribution package manager or extract the tarball and run `./focusgrove`. Windows installers are unsigned. The Mac app is ad hoc signed and has no Apple notarization. Use the web version if the operating system blocks installation.
+
+The Tauri app bundles the interface, timer and artwork. Use the pin in the header to keep the window on top. The app requests attention when a timer completes in the background. Your active countdown, guest sessions and timer settings stay on that device. Sign in with the same email to sync saved sessions, your profile, daily target and study groups. Internet access is required for authentication and live updates.
+
+For Focus Shield, open the web version in Chrome or Brave in the profile with the extension installed. You can install the web app from the browser menu. The web app caches the interface for offline startup after the first online visit. It never caches installer files or Firebase API responses in the service worker.
+
 ## Desktop shield
 
 Download the ZIP in Focus shield. Extract it, enable developer mode on the extensions page and use Load unpacked. Enable private access separately for automatic closure of newly opened private windows visible to the extension. Save work and close existing private windows first. Reload the deployed site to connect.
@@ -27,3 +35,13 @@ Use Node 22.12 or later and npm. Run npm ci, then npm run dev. Run npm test for 
 The integration scripts use /usr/bin/chromium. Run node tests/look.mjs with the dev server running for visual checks. Run node tests/extension.mjs for an isolated extension check. The optional tests/browser.mjs script creates actual disposable accounts and a group in the configured Firebase project. Use a test project for repeat runs.
 
 Deploy rules with firebase deploy --only firestore:rules. Publish the app with vercel --prod. If changing the production domain, update Firebase authorized domains, both extension files referencing the host and run node scripts/shield.mjs to refresh the bundled filter and rebuild public/focus-shield.zip (requires zip).
+
+## Building desktop releases
+
+Use Rust stable, Node.js and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Run `npm ci` and `npm run desktop -- dev` for development. Run `npm run desktop -- build --ci` to bundle on your host. The desktop build copies only the app artwork from public so existing installers stay out of subsequent builds.
+
+1. Keep versions aligned in package.json, src-tauri/Cargo.toml, src-tauri/tauri.conf.json and download/index.html, including release links. Refresh lockfiles.
+2. Run **Desktop installers** in GitHub Actions. Select all platforms or a runner to rebuild one. On macOS the workflow checks the two architectures, signature and startup before verifying the DMG. Run **Test Windows installer** with the Windows build run ID to test installation and launch.
+3. Run `gh run download RUN_ID --dir /tmp/fg-packages` with a fresh destination. For separate runs, use `-n FocusGrove-macOS --dir /tmp/fg-packages/FocusGrove-macOS` or the equivalent Windows or Linux artifact name.
+4. On Linux run `scripts/package-downloads.sh /tmp/fg-packages` to assemble public/releases, the Linux archive and checksums. Review the release files before publishing. The public website serves these files without requiring a GitHub account.
+5. Run `npm test`, `npm run build`, then `npx vite preview --port 4217`. In another terminal, run `node tests/download.mjs` to check responsive layouts, offline restart and all five hashes. Use the URL environment variable to repeat on production.
