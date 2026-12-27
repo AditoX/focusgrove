@@ -37,6 +37,7 @@ import {
   PinOff,
   ExternalLink,
   UserRound,
+  Bell,
 } from "lucide-react";
 import { isTauri, invoke } from "@tauri-apps/api/core";
 import * as cloud from "./cloud";
@@ -156,6 +157,9 @@ function Dashboard({ user, pinned, setPinned }) {
   const uid = user?.uid,
     key = "timer:" + (uid || "guest");
   const [prefs, setPrefs] = useState(() => read("prefs", defaults)),
+    [notifications, setNotifications] = useState(() =>
+      read("notifications", true),
+    ),
     [timer, setTimer] = useState(() => read(key, fresh(prefs)));
   const [now, tick] = useState(Date.now()),
     [page, go] = useState(0),
@@ -168,6 +172,9 @@ function Dashboard({ user, pinned, setPinned }) {
     [selected, select] = useState(""),
     [members, setMembers] = useState([]),
     [messages, setMessages] = useState([]);
+  const messagesRef = useRef([]),
+    membersRef = useRef([]);
+  membersRef.current = members;
   const [toast, say] = useState(""),
     [busy, lock] = useState(false),
     [error, err] = useState(""),
@@ -201,7 +208,37 @@ function Dashboard({ user, pinned, setPinned }) {
     console.error(e);
     say("Could not sync. Check your connection and try again.");
   }
+  function notify(title, body, tag) {
+    if (!notifications) return;
+    if (desktop) {
+      invoke("notify_user", { title, body }).catch(() => {});
+      return;
+    }
+    if ("Notification" in window && Notification.permission === "granted") {
+      const note = new Notification(title, {
+        body,
+        icon: "/icon-192.png",
+        tag,
+      });
+      note.onclick = () => {
+        window.focus();
+        note.close();
+      };
+    }
+  }
   function finish(complete) {
+    if (complete)
+      notify(
+        timer.rest
+          ? "Break complete"
+          : timer.mode === "pomodoro"
+            ? "Pomodoro complete"
+            : "Focus period complete",
+        timer.rest
+          ? "Ready for another round."
+          : "Your focus period has ended.",
+        "timer-complete",
+      );
     const items = entries(timer, Date.now());
     if (items.length) {
       if (uid) cloud.save(uid, items).catch(fail);
@@ -270,7 +307,51 @@ function Dashboard({ user, pinned, setPinned }) {
   useEffect(() => {
     setMembers([]);
     setMessages([]);
-    if (room) return cloud.watchGroup(room.id, setMembers, setMessages, fail);
+    messagesRef.current = [];
+    knownMessages.current = false;
+    if (room)
+      return cloud.watchGroup(
+        room.id,
+        setMembers,
+        (rows) => {
+          if (knownMessages.current) {
+            const previous = new Set(
+              messagesRef.current.map((message) => message.id),
+            );
+            const incoming = rows.filter(
+              (message) => !previous.has(message.id) && message.uid !== uid,
+            );
+            for (const message of incoming) {
+              const sender =
+                membersRef.current.find((member) => member.id === message.uid)
+                  ?.name || "A group member";
+              const title = "New group message";
+              const body = sender + ": " + message.text;
+              if (desktop)
+                invoke("notify_user", { title, body }).catch(() => {});
+              else if (
+                notifications &&
+                "Notification" in window &&
+                Notification.permission === "granted"
+              ) {
+                const note = new Notification(title, {
+                  body,
+                  icon: "/icon-192.png",
+                  tag: "group-message-" + message.id,
+                });
+                note.onclick = () => {
+                  window.focus();
+                  note.close();
+                };
+              }
+            }
+          }
+          knownMessages.current = true;
+          messagesRef.current = rows;
+          setMessages(rows);
+        },
+        fail,
+      );
   }, [room?.id]);
   useEffect(() => {
     if (running && !left) {
@@ -375,6 +456,8 @@ function Dashboard({ user, pinned, setPinned }) {
           long: +f.long,
         };
         setPrefs(store("prefs", p));
+        const enabled = f.notifications === "on";
+        setNotifications(store("notifications", enabled));
         update(fresh(p, timer.mode, timer.round, timer.rest));
       } else if (modal === "goal") {
         change({ goal: goalMinutes(+f.goal) });
@@ -874,6 +957,43 @@ function Dashboard({ user, pinned, setPinned }) {
               )}
               {modal === "prefs" && (
                 <>
+                  <label className="notification-setting">
+                    <span>
+                      <Bell size={18} /> Notifications
+                    </span>
+                    <select
+                      name="notifications"
+                      defaultValue={notifications ? "on" : "off"}
+                    >
+                      <option value="on">On</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </label>
+                  {"Notification" in window &&
+                    Notification.permission === "default" && (
+                      <button
+                        type="button"
+                        className="soft wide"
+                        onClick={() =>
+                          Notification.requestPermission().then(
+                            (permission) => {
+                              if (permission === "granted")
+                                say("Notifications enabled.");
+                              else
+                                say(
+                                  "Browser notification permission was not granted.",
+                                );
+                            },
+                          )
+                        }
+                      >
+                        Allow browser notifications
+                      </button>
+                    )}
+                  {"Notification" in window &&
+                    Notification.permission === "denied" && (
+                      <p>Notifications are blocked in your browser settings.</p>
+                    )}
                   <DurationFields
                     name="pomodoro"
                     title="Pomodoro"

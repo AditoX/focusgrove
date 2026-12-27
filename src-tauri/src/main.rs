@@ -13,6 +13,17 @@ fn pin_timer(window: tauri::Window, enabled: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn notify_user(app: tauri::AppHandle, title: String, body: String) -> Result<(), String> {
+    use tauri_plugin_notification::NotificationExt;
+    app.notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show()
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
 fn timer_done(window: tauri::Window) {
     if !window.is_focused().unwrap_or(true) {
         let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
@@ -21,10 +32,12 @@ fn timer_done(window: tauri::Window) {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             open_browser,
             pin_timer,
-            timer_done
+            timer_done,
+            notify_user
         ])
         .run(tauri::generate_context!())
         .expect("Could not start FocusGrove");
