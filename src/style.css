@@ -856,3 +856,15 @@ summary {
   cursor: pointer;
   font-weight: 700;
 }
+.account-actions {
+  min-width: 0;
+}
+.account-actions .account {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icon.soft {
+  padding: 0;
+  min-height: 34px;
+}

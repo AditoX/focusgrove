@@ -1,6 +1,9 @@
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -28,7 +31,12 @@ import {
 } from "firebase/firestore";
 import config from "./firebase.json";
 const app = initializeApp(config);
-const auth = getAuth(app);
+const auth =
+  import.meta.env.MODE === "desktop"
+    ? initializeAuth(app, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      })
+    : getAuth(app);
 const db = initializeFirestore(app, {
   localCache: persistentLocalCache({
     tabManager: persistentMultipleTabManager(),

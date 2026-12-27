@@ -7,3 +7,6 @@ test-results/
 .vercel
 
 extension/_metadata/
+src-tauri/target/
+src-tauri/gen/
+dist-desktop/

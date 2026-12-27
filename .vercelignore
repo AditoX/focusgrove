@@ -2,3 +2,7 @@ tests/
 extension/
 .env*
 *-debug.log*
+
+src-tauri/
+dist-desktop/
+.github/

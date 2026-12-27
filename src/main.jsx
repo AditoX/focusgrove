@@ -33,8 +33,12 @@ import {
   Square,
   Shield,
   Download,
+  Pin,
+  PinOff,
+  ExternalLink,
   UserRound,
 } from "lucide-react";
+import { isTauri, invoke } from "@tauri-apps/api/core";
 import * as cloud from "./cloud";
 import {
   dayOf,
@@ -53,6 +57,7 @@ import {
   entries,
   next,
 } from "./time";
+const desktop = isTauri();
 const read = (key, fallback) =>
   JSON.parse(localStorage.getItem("fg:" + key) || "null") ?? fallback;
 function store(key, value) {
@@ -128,6 +133,7 @@ function Modal({ title, close, children }) {
   );
 }
 function App() {
+  const [pinned, setPinned] = useState(false);
   const [user, setUser] = useState(undefined);
   useEffect(() => cloud.observe(setUser), []);
   if (user === undefined)
@@ -136,9 +142,16 @@ function App() {
         <img src="/grove.svg" width="54" alt="Loading FocusGrove" />
       </div>
     );
-  return <Dashboard key={user?.uid || "guest"} user={user} />;
+  return (
+    <Dashboard
+      key={user?.uid || "guest"}
+      user={user}
+      pinned={pinned}
+      setPinned={setPinned}
+    />
+  );
 }
-function Dashboard({ user }) {
+function Dashboard({ user, pinned, setPinned }) {
   const uid = user?.uid,
     key = "timer:" + (uid || "guest");
   const [prefs, setPrefs] = useState(() => read("prefs", defaults)),
@@ -259,7 +272,10 @@ function Dashboard({ user }) {
     if (room) return cloud.watchGroup(room.id, setMembers, setMessages, fail);
   }, [room?.id]);
   useEffect(() => {
-    if (running && !left) finish(true);
+    if (running && !left) {
+      finish(true);
+      if (desktop) invoke("timer_done").catch(console.warn);
+    }
   }, [left, running]);
   useEffect(() => {
     if (toast) {
@@ -275,6 +291,7 @@ function Dashboard({ user }) {
       (running ? countdown + " · " : "") + "FocusGrove · " + titles[page];
   }, [countdown, running, page]);
   useEffect(() => {
+    if (desktop) return;
     const until =
       running && !timer.rest ? timer.started + timer.left * 1000 : 0;
     const request = crypto.randomUUID();
@@ -530,22 +547,36 @@ function Dashboard({ user }) {
               );
             })}
           </nav>
-          <button
-            className="account"
-            onClick={() => guard(() => open(uid ? "account" : "login"))}
-          >
-            {uid ? (
-              <>
-                <UserRound />
-                {name.slice(0, 14)}
-              </>
-            ) : (
-              <>
-                <LogIn />
-                Log in
-              </>
+          <div className="row account-actions">
+            {desktop && (
+              <Icon
+                title={pinned ? "Unpin window" : "Keep window on top"}
+                icon={pinned ? PinOff : Pin}
+                cls={pinned ? "soft" : ""}
+                fn={() =>
+                  invoke("pin_timer", { enabled: !pinned })
+                    .then(() => setPinned(!pinned))
+                    .catch(() => say("Could not change the window position."))
+                }
+              />
             )}
-          </button>
+            <button
+              className="account"
+              onClick={() => guard(() => open(uid ? "account" : "login"))}
+            >
+              {uid ? (
+                <>
+                  <UserRound />
+                  {name.slice(0, 14)}
+                </>
+              ) : (
+                <>
+                  <LogIn />
+                  Log in
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </header>
       <main className="wrap">
@@ -592,42 +623,72 @@ function Dashboard({ user }) {
                 </div>
                 <Progress value={dayTime} goal={goal} />
               </section>
-              <section className="card shield">
-                <div className="row">
-                  <h2>
-                    <ShieldCheck />
-                    Focus shield
-                  </h2>
-                  <span
-                    className={"badge " + (shield && !shieldError ? "ok" : "")}
-                  >
-                    {shieldError
-                      ? "Check setup"
-                      : shield?.active
-                        ? "Active"
-                        : shield
-                          ? "Ready"
-                          : "Off"}
-                  </span>
-                </div>
-                {(!shield?.active || shieldError) && (
+              {desktop ? (
+                <section className="card shield">
+                  <div className="row">
+                    <h2>
+                      <ShieldCheck />
+                      Focus shield
+                    </h2>
+                    <span className="badge">Browser only</span>
+                  </div>
                   <p>
-                    {shieldError ||
-                      (shield
-                        ? shield.private
-                          ? "Focus sessions block Instagram and close new Incognito windows."
-                          : "Focus sessions block Instagram. Enable Incognito access to close new private windows."
-                        : running && !timer.rest
-                          ? "Timer running without a shield connection. Check the extension and refresh."
-                          : "Set up Instagram blocking and Incognito protection during focus.")}
+                    To block distractions, start your session in Chrome or Brave
+                    with Focus Shield installed. Desktop sessions run
+                    separately.
                   </p>
-                )}
-                <button className="soft wide" onClick={() => open("shield")}>
-                  <Shield />
-                  {shield ? "Manage shield" : "Set up shield"}
-                  <ChevronRight />
-                </button>
-              </section>
+                  <button
+                    className="soft wide"
+                    onClick={() =>
+                      invoke("open_browser").catch(() =>
+                        say("Could not open your default browser."),
+                      )
+                    }
+                  >
+                    <ExternalLink />
+                    Open in browser
+                  </button>
+                </section>
+              ) : (
+                <section className="card shield">
+                  <div className="row">
+                    <h2>
+                      <ShieldCheck />
+                      Focus shield
+                    </h2>
+                    <span
+                      className={
+                        "badge " + (shield && !shieldError ? "ok" : "")
+                      }
+                    >
+                      {shieldError
+                        ? "Check setup"
+                        : shield?.active
+                          ? "Active"
+                          : shield
+                            ? "Ready"
+                            : "Off"}
+                    </span>
+                  </div>
+                  {(!shield?.active || shieldError) && (
+                    <p>
+                      {shieldError ||
+                        (shield
+                          ? shield.private
+                            ? "Focus sessions block Instagram and close new Incognito windows."
+                            : "Focus sessions block Instagram. Enable Incognito access to close new private windows."
+                          : running && !timer.rest
+                            ? "Timer running without a shield connection. Check the extension and refresh."
+                            : "Set up Instagram blocking and Incognito protection during focus.")}
+                    </p>
+                  )}
+                  <button className="soft wide" onClick={() => open("shield")}>
+                    <Shield />
+                    {shield ? "Manage shield" : "Set up shield"}
+                    <ChevronRight />
+                  </button>
+                </section>
+              )}
             </aside>
             <Week {...{ all, today, week, goal }} more={() => go(1)} />
             <section className="card groups">

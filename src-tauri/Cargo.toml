@@ -1,0 +1,18 @@
+[package]
+name = "focusgrove"
+version = "1.0.0"
+edition = "2021"
+description = "FocusGrove study timer and study groups"
+authors = ["FocusGrove"]
+license = "LicenseRef-Proprietary"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+open = "5"
+
+[profile.release]
+strip = true
+opt-level = "s"
