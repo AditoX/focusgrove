@@ -16,7 +16,7 @@ FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The da
 
 Download the ZIP in Focus shield. Extract it, enable developer mode on the extensions page and use Load unpacked. Enable private access separately for automatic closure of newly opened private windows visible to the extension. Save work and close existing private windows first. Reload the deployed site to connect.
 
-The extension restricts top-level pages and frames to the study domains in extension/worker.js and blocks Instagram requests. It checks tab URLs locally to redirect attention from existing tabs. It cannot filter content within allowed domains, other browser profiles, mobile apps or other devices. Pauses and breaks release the filter. If the site closes, the scheduled end still releases it. This is voluntary focus support.
+The extension blocks Instagram and adult websites using a bundled snapshot of the HaGeZi NSFW domain list, distributed with its license in extension/LIST-LICENSE.txt. Other websites, including WhatsApp and YouTube, stay accessible. Domain lists can miss or misclassify sites. It checks tab URLs locally to redirect attention from existing tabs. It cannot filter content within allowed domains, other browser profiles, mobile apps or other devices. Pauses and breaks release the filter. If the site closes, the scheduled end still releases it. This is voluntary focus support.
 
 Brave Tor needs [separate administrator setup](https://focusgrove-aditox.vercel.app/brave.html) and a browser restart. This policy affects the device independently of the timer.
 
@@ -26,4 +26,4 @@ Use Node 22.12 or later and npm. Run npm ci, then npm run dev. Run npm test for 
 
 The integration scripts use /usr/bin/chromium. Run node tests/look.mjs with the dev server running for visual checks. Run node tests/extension.mjs for an isolated extension check. The optional tests/browser.mjs script creates actual disposable accounts and a group in the configured Firebase project. Use a test project for repeat runs.
 
-Deploy rules with firebase deploy --only firestore:rules. Publish the app with vercel --prod. If changing the production domain, update Firebase authorized domains, both extension files referencing the host and rebuild public/focus-shield.zip from the three files in extension/.
+Deploy rules with firebase deploy --only firestore:rules. Publish the app with vercel --prod. If changing the production domain, update Firebase authorized domains, both extension files referencing the host and run node scripts/shield.mjs to refresh the bundled filter and rebuild public/focus-shield.zip (requires zip).

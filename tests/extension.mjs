@@ -41,68 +41,108 @@ try {
       until,
     );
   }
-  console.log("ready", await signal(0));
+  assert.equal((await signal(0)).active, false);
   const existing = await browser.newPage();
   await existing.goto(fixture);
   await existing.evaluate(async () => {
     await navigator.serviceWorker.register("/cache.js");
     await navigator.serviceWorker.ready;
   });
-  const end = Date.now() + 30000;
-  const status = await signal(end);
-  console.log(status);
-  assert(status?.active);
-  async function assertTimerSelected() {
-    await page.waitForFunction(
-      () => document.visibilityState === "visible",
-      null,
-      { timeout: 3000 },
-    );
-    assert.equal(
-      await worker.evaluate(
-        async () => (await chrome.tabs.query({ active: true }))[0].url,
-      ),
-      home,
-    );
-  }
-  await assertTimerSelected();
+  // Simulate the old extension's persisted restriction.
+  await worker.evaluate(() =>
+    chrome.declarativeNetRequest.updateDynamicRules({
+      addRules: [
+        {
+          id: 1,
+          action: { type: "block" },
+          condition: {
+            resourceTypes: ["main_frame"],
+            excludedRequestDomains: ["focusgrove-aditox.vercel.app"],
+          },
+        },
+      ],
+    }),
+  );
+  const end = Date.now() + 60000;
+  assert.equal((await signal(end)).active, true);
+  const checkRules = async (enabled) => {
+    const matches = await worker.evaluate(async () => {
+      const dnr = chrome.declarativeNetRequest;
+      const rows = await (
+        await fetch(chrome.runtime.getURL("adult-rules.json"))
+      ).json();
+      const hosts = [
+        "web.whatsapp.com",
+        "whatsapp.com",
+        "www.youtube.com",
+        "youtu.be",
+        "example.com",
+        "www.instagram.com",
+        ...[rows[0], rows.at(-1)].map((row) =>
+          row.condition.requestDomains.find(
+            (d) => d.includes(".") && !d.startsWith("-"),
+          ),
+        ),
+      ];
+      const results = [];
+      for (const host of hosts) {
+        const { matchedRules } = await dnr.testMatchOutcome({
+          url: "https://" + host + "/",
+          type: "main_frame",
+        });
+        results.push(matchedRules.length > 0);
+      }
+      return results;
+    });
+    assert.deepEqual(matches, [
+      false,
+      false,
+      false,
+      false,
+      false,
+      enabled,
+      enabled,
+      enabled,
+    ]);
+  };
+  await checkRules(true);
+  assert.equal(
+    await existing.evaluate(() => document.visibilityState),
+    "visible",
+  );
   const cached = await browser.newPage();
   await cached.goto(fixture + "/page");
-  await assertTimerSelected();
-  console.log("switched away from existing and cached tabs");
-  await worker.evaluate(() =>
-    chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1, 2] }),
-  );
-  assert.equal((await signal(end)).active, true);
-  assert.equal(
-    await worker.evaluate(
-      async () => (await chrome.declarativeNetRequest.getDynamicRules()).length,
-    ),
-    2,
-  );
-  console.log("missing rules restored");
-  const other = await browser.newPage();
-  await assert.rejects(other.goto("https://example.com"), /BLOCKED_BY_CLIENT/);
-  console.log("unapproved site blocked");
-  const result = await worker.evaluate(async () =>
-    chrome.declarativeNetRequest.getDynamicRules(),
-  );
-  assert(
-    result.some((r) => r.condition.requestDomains?.includes("instagram.com")),
-  );
-  assert.equal((await signal(0)).active, false);
-  assert.equal(
-    await worker.evaluate(
-      async () => (await chrome.declarativeNetRequest.getDynamicRules()).length,
-    ),
-    0,
-  );
-  await cached.bringToFront();
-  await cached.goto(fixture + "/free");
   assert.equal(
     await cached.evaluate(() => document.visibilityState),
     "visible",
   );
+  for (const hostname of [
+    "web.whatsapp.com",
+    "www.youtube.com",
+    "example.com",
+  ]) {
+    const tab = await browser.newPage();
+    const url = "https://" + hostname + "/";
+    await tab.route(url, (r) =>
+      r.fulfill({ body: "fixture", contentType: "text/html" }),
+    );
+    await tab.goto(url);
+    await tab.waitForTimeout(200);
+    assert.equal(await tab.evaluate(() => document.visibilityState), "visible");
+  }
+  console.log(
+    "WhatsApp, YouTube, ordinary and cached pages stay available; targeted rules match",
+  );
+  await worker.evaluate(async () => {
+    const dnr = chrome.declarativeNetRequest;
+    await dnr.updateDynamicRules({ removeRuleIds: [3] });
+    await dnr.updateEnabledRulesets({ disableRulesetIds: ["adult"] });
+  });
+  assert.equal((await signal(end)).active, true);
+  await checkRules(true);
+  console.log("missing rules restored");
+  assert.equal((await signal(0)).active, false);
+  await checkRules(false);
   console.log("rules removed on stop");
 } finally {
   server.close();

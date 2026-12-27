@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "FocusGrove Shield",
-  "version": "1.1",
-  "description": "Restricts browsing to study sites during a FocusGrove timer. Closes newly opened private windows when granted access.",
+  "version": "1.2",
+  "description": "Blocks Instagram and listed adult sites during focus. Closes new private windows when granted access.",
   "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs"],
-  "background": { "service_worker": "worker.js" },
+  "background": {
+    "service_worker": "worker.js"
+  },
   "incognito": "spanning",
   "content_scripts": [
     {
@@ -12,5 +14,14 @@
       "js": ["bridge.js"],
       "run_at": "document_start"
     }
-  ]
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "adult",
+        "enabled": false,
+        "path": "adult-rules.json"
+      }
+    ]
+  }
 }

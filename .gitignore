@@ -5,3 +5,5 @@ dist/
 *-debug.log*
 test-results/
 .vercel
+
+extension/_metadata/

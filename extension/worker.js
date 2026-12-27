@@ -1,50 +1,51 @@
 const home = "https://focusgrove-aditox.vercel.app";
-const allowed = [
-  new URL(home).hostname,
-  "khanacademy.org",
-  "wikipedia.org",
-  "openstax.org",
-  "desmos.com",
-  "coursera.org",
-  "edx.org",
-  "ocw.mit.edu",
-  "ncert.nic.in",
-  "swayam.gov.in",
-  "classroom.google.com",
-  "docs.google.com",
-  "drive.google.com",
-  "scholar.google.com",
-  "accounts.google.com",
-];
+const instagram = ["instagram.com", "cdninstagram.com", "instagr.am", "ig.me"];
 const rules = [
   {
-    id: 1,
+    id: 3,
     action: { type: "block" },
     condition: {
-      resourceTypes: ["main_frame", "sub_frame"],
-      excludedRequestDomains: allowed,
-    },
-  },
-  {
-    id: 2,
-    action: { type: "block" },
-    condition: {
-      requestDomains: [
-        "instagram.com",
-        "cdninstagram.com",
-        "instagr.am",
-        "ig.me",
+      requestDomains: instagram,
+      resourceTypes: [
+        "main_frame",
+        "sub_frame",
+        "xmlhttprequest",
+        "websocket",
+        "media",
+        "script",
+        "image",
+        "other",
       ],
     },
   },
 ];
+// Use the same local rules for previously loaded and service-worker cached pages.
+let blockedHosts;
+async function blocked(host) {
+  if (!blockedHosts)
+    blockedHosts = fetch(chrome.runtime.getURL("adult-rules.json"))
+      .then((r) => r.json())
+      .then((rows) => {
+        const hosts = new Set(instagram);
+        for (const row of rows)
+          for (const name of row.condition.requestDomains) hosts.add(name);
+        return hosts;
+      });
+  const hosts = await blockedHosts;
+  for (let d = host; d; d = d.substring(d.indexOf(".") + 1)) {
+    if (hosts.has(d)) return true;
+    if (!d.includes(".")) break;
+  }
+  return false;
+}
 const dnr = chrome.declarativeNetRequest;
 const readEnd = async () =>
   (await chrome.storage.local.get("until")).until || 0;
 const active = async () => (await readEnd()) > Date.now();
 const matches = (installed, enabled) =>
   enabled
-    ? rules.every((rule) =>
+    ? installed.length === rules.length &&
+      rules.every((rule) =>
         installed.some(
           (current) =>
             current.id === rule.id &&
@@ -65,11 +66,21 @@ async function sync(until) {
   if (enabled) await chrome.alarms.create("end", { when: target });
   if (!matches(await dnr.getDynamicRules(), enabled)) {
     await dnr.updateDynamicRules({
-      removeRuleIds: rules.map((rule) => rule.id),
+      // Also remove the blanket rule left by versions 1.0 and 1.1.
+      removeRuleIds: [1, 2, 3],
       addRules: enabled ? rules : [],
     });
     if (!matches(await dnr.getDynamicRules(), enabled))
       throw Error("Rules not applied");
+  }
+  if ((await dnr.getEnabledRulesets()).includes("adult") !== enabled) {
+    await dnr.updateEnabledRulesets(
+      enabled
+        ? { enableRulesetIds: ["adult"] }
+        : { disableRulesetIds: ["adult"] },
+    );
+    if ((await dnr.getEnabledRulesets()).includes("adult") !== enabled)
+      throw Error("Could not toggle adult site rules");
   }
   if ((await readEnd()) !== target)
     await chrome.storage.local.set({ until: target });
@@ -126,7 +137,7 @@ async function checkWindow(windowId) {
     const [tab] = await chrome.tabs.query({ active: true, windowId });
     if (!tab?.url?.match(/^https?:\/\//)) return;
     const host = new URL(tab.url).hostname.replace(/\.$/, "");
-    if (allowed.some((d) => host === d || host.endsWith("." + d))) return;
+    if (!(await blocked(host))) return;
     const [timer] = await chrome.tabs.query({ url: home + "/*", windowId });
     if (timer) await chrome.tabs.update(timer.id, { active: true });
     else await chrome.tabs.create({ windowId, url: home });

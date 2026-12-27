@@ -294,7 +294,7 @@ function Dashboard({ user }) {
         e.data?.type !== "fg-status"
       )
         return;
-      if (!e.data.request) {
+      if (!e.data.request || e.data.version === "1.1") {
         clearTimeout(timeout);
         connect({ error: "update" });
         return;
@@ -317,7 +317,7 @@ function Dashboard({ user }) {
   }, [timer]);
   const shieldError =
     shield?.error === "update"
-      ? "Update Focus Shield to version 1.1 and reload the extension."
+      ? "Update Focus Shield to version 1.2 and reload the extension."
       : shield?.error === "rules"
         ? "The browser couldn’t apply the blocking rules. Reload the extension."
         : shield?.error
@@ -613,12 +613,12 @@ function Dashboard({ user }) {
                 <p>
                   {shieldError ||
                     (shield?.active
-                      ? "Study-site blocking is on. Switches away from cached pages."
+                      ? "Instagram and listed adult sites are blocked. Other sites stay available."
                       : shield
-                        ? "Your study-site filter starts with the timer."
+                        ? "Instagram and adult-site blocking starts with the timer."
                         : running && !timer.rest
                           ? "Timer running without a shield connection. Check the extension and refresh."
-                          : "Block distracting sites and private windows during focus sessions.")}
+                          : "Block Instagram, adult sites and new private windows during focus.")}
                 </p>
                 <button className="soft wide" onClick={() => open("shield")}>
                   <Shield />
@@ -1140,9 +1140,9 @@ function ShieldSetup({ shield, error }) {
   return (
     <>
       <p>
-        During focus, the desktop extension limits browsing to approved study
-        sites. Instagram and unlisted sites, including adult sites, are blocked.
-        Breaks and pauses lift the filter.
+        During focus, the desktop extension blocks Instagram and known adult
+        websites. WhatsApp, YouTube and other sites stay available. Breaks and
+        pauses lift the filter.
       </p>
       {error && <p role="alert">{error}</p>}
       {shield && !error ? (
@@ -1152,7 +1152,7 @@ function ShieldSetup({ shield, error }) {
         </p>
       ) : (
         <>
-          <a className="primary wide" href="/focus-shield.zip?v=1.1" download>
+          <a className="primary wide" href="/focus-shield.zip?v=1.2" download>
             <Download />
             Download extension
           </a>
@@ -1170,13 +1170,12 @@ function ShieldSetup({ shield, error }) {
         If the shield stays Off after a permission change, restart the browser.
       </p>
       <details>
-        <summary>Which sites stay available?</summary>
+        <summary>How does the filter work?</summary>
         <p>
-          FocusGrove, Khan Academy, Wikipedia, OpenStax, Desmos, Coursera, edX,
-          MIT OpenCourseWare, NCERT, SWAYAM and Google Classroom, Docs, Drive,
-          Scholar and Accounts. Other sites and embedded frames are restricted.
-          Content on approved sites is not filtered. The extension checks tab
-          addresses on your device and sends no browsing history.
+          The extension checks domains locally against a bundled adult-site
+          list. The list can miss sites or misclassify them. It does not filter
+          individual videos or posts on other platforms. No browsing history is
+          sent.
         </p>
       </details>
       <p>
