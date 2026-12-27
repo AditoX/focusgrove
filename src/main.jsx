@@ -277,25 +277,54 @@ function Dashboard({ user }) {
   useEffect(() => {
     const until =
       running && !timer.rest ? timer.started + timer.left * 1000 : 0;
+    const request = crypto.randomUUID();
+    let timeout;
     function signal() {
-      window.postMessage({ type: "fg-session", until }, location.origin);
+      window.postMessage(
+        { type: "fg-session", until, request },
+        location.origin,
+      );
+      clearTimeout(timeout);
+      timeout = setTimeout(() => connect(null), 3000);
     }
     function receive(e) {
       if (
-        e.source === window &&
-        e.origin === location.origin &&
-        e.data?.type === "fg-status"
+        e.source !== window ||
+        e.origin !== location.origin ||
+        e.data?.type !== "fg-status"
       )
-        connect(e.data);
+        return;
+      if (!e.data.request) {
+        clearTimeout(timeout);
+        connect({ error: "update" });
+        return;
+      }
+      if (e.data.request !== request) return;
+      clearTimeout(timeout);
+      connect(e.data);
     }
+    connect(null);
     window.addEventListener("message", receive);
+    window.addEventListener("focus", signal);
     signal();
     const id = setInterval(signal, 5000);
     return () => {
+      clearTimeout(timeout);
       clearInterval(id);
       window.removeEventListener("message", receive);
+      window.removeEventListener("focus", signal);
     };
   }, [timer]);
+  const shieldError =
+    shield?.error === "update"
+      ? "Update Focus Shield to version 1.1 and reload the extension."
+      : shield?.error === "rules"
+        ? "The browser couldn’t apply the blocking rules. Reload the extension."
+        : shield?.error
+          ? "Shield disconnected. Reload the extension and refresh this page."
+          : shield?.privateTab
+            ? "Start focus in a regular window to activate blocking."
+            : null;
   const hour = new Date(now + 19800000).getUTCHours();
   const modals = {
     goal: "Daily target",
@@ -569,16 +598,27 @@ function Dashboard({ user }) {
                     <ShieldCheck />
                     Focus shield
                   </h2>
-                  <span className={"badge " + (shield ? "ok" : "")}>
-                    {shield?.active ? "Active" : shield ? "Ready" : "Off"}
+                  <span
+                    className={"badge " + (shield && !shieldError ? "ok" : "")}
+                  >
+                    {shieldError
+                      ? "Check setup"
+                      : shield?.active
+                        ? "Active"
+                        : shield
+                          ? "Ready"
+                          : "Off"}
                   </span>
                 </div>
                 <p>
-                  {shield?.active
-                    ? "Only approved study sites are available."
-                    : shield
-                      ? "Your study-site filter starts with the timer."
-                      : "Block distracting sites and private windows during focus sessions."}
+                  {shieldError ||
+                    (shield?.active
+                      ? "Study-site blocking is on. Switches away from cached pages."
+                      : shield
+                        ? "Your study-site filter starts with the timer."
+                        : running && !timer.rest
+                          ? "Timer running without a shield connection. Check the extension and refresh."
+                          : "Block distracting sites and private windows during focus sessions.")}
                 </p>
                 <button className="soft wide" onClick={() => open("shield")}>
                   <Shield />
@@ -734,7 +774,7 @@ function Dashboard({ user }) {
               </button>
             </>
           ) : modal === "shield" ? (
-            <ShieldSetup shield={shield} />
+            <ShieldSetup shield={shield} error={shieldError} />
           ) : (
             <form onSubmit={submit}>
               {modal === "goal" && (
@@ -1096,7 +1136,7 @@ function Chat({ messages, members, uid, room, fail }) {
     </section>
   );
 }
-function ShieldSetup({ shield }) {
+function ShieldSetup({ shield, error }) {
   return (
     <>
       <p>
@@ -1104,24 +1144,31 @@ function ShieldSetup({ shield }) {
         sites. Instagram and unlisted sites, including adult sites, are blocked.
         Breaks and pauses lift the filter.
       </p>
-      {shield ? (
+      {error && <p role="alert">{error}</p>}
+      {shield && !error ? (
         <p>
-          Extension connected. Private window access{" "}
+          Focus Shield {shield.version} connected. Private window access{" "}
           {shield.private ? "enabled" : "missing"}.
         </p>
       ) : (
         <>
-          <a className="primary wide" href="/focus-shield.zip" download>
+          <a className="primary wide" href="/focus-shield.zip?v=1.1" download>
             <Download />
             Download extension
           </a>
           <p>
-            Unzip the file. In Chrome or Brave, open Extensions, enable
-            Developer mode, choose Load unpacked and select the extracted
-            folder. Refresh this page.
+            Extract the ZIP. In Brave or Chrome, open Extensions and enable
+            Developer mode. For a new install, choose Load unpacked and select
+            the folder with manifest.json. To update, replace the files in the
+            existing folder and click Reload on FocusGrove Shield. Then refresh
+            this page.
           </p>
         </>
       )}
+      <p>
+        Use the same desktop browser profile for the timer and your study tabs.
+        If the shield stays Off after a permission change, restart the browser.
+      </p>
       <details>
         <summary>Which sites stay available?</summary>
         <p>
