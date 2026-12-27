@@ -6,8 +6,8 @@ FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The da
 
 ## Study
 
-- Set a daily target in minutes. The starting target is two hours.
-- Pomodoro defaults to 25 minutes, with a five-minute break and a 15-minute break after every fourth round. Start breaks and subsequent sessions manually. Focus timer is a standalone 50-minute countdown. Adjust any duration with the sliders button.
+- Set a daily target in hours, using decimals for partial hours (e.g. 1.5 for 90 minutes). Targets are rounded to the nearest minute. The starting target is two hours.
+- Pomodoro defaults to 25 minutes, with a five-minute break and a 15-minute break after every fourth round. Start breaks and subsequent sessions manually. Focus timer is a standalone 50-minute countdown. Use the sliders button to set hours and minutes for each timer and minutes for breaks.
 - Refreshing the page restores the countdown on that device. Pause and break time do not count. The dashboard includes unsaved focus time. Finish a timer or save a partial session to post results to your groups.
 - Each week starts Sunday at midnight in Asia/Kolkata, anchored to December 27, 2026. Scores reset without removing past sessions. The chart compares each day to your current target.
 - Sign up with an email and password. Create a group and privately share its 12-character code. Anyone with the code and an account can join. Members see display names, weekly scores and the latest 80 messages. Delete your messages before leaving if needed. Rankings use self-reported time and are intended for friendly competition.

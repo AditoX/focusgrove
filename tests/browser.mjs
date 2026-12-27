@@ -31,7 +31,7 @@ const a = await page(),
   b = await page();
 try {
   await button(a, "Edit daily target");
-  await fill(a, "goal", "90");
+  await fill(a, "goal", "1.5");
   await button(a, "Save target");
   await button(a, "Start focus");
   await a.waitForTimeout(2300);

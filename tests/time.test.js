@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  clock,
+  hoursForGoal,
+  goalMinutes,
+  sessionMinutes,
   defaults,
   fresh,
   pause,
@@ -42,4 +46,19 @@ test("short and long breaks do not score", () => {
     next(fresh(defaults, "focus"), defaults),
     fresh(defaults, "focus"),
   );
+});
+
+test("long timers keep their hour digits across the hour boundary", () => {
+  assert.equal(clock(1500), "25:00");
+  assert.equal(clock(3600), "01:00:00");
+  assert.equal(clock(3599, 3600), "00:59:59");
+  assert.equal(clock(0, 3600), "00:00:00");
+  assert.equal(clock(sessionMinutes(2, 15) * 60), "02:15:00");
+  assert.equal(sessionMinutes(4, 0), 240);
+  assert.throws(() => sessionMinutes(4, 1, "Focus timer"));
+  assert.throws(() => sessionMinutes(0, 0, "Pomodoro"));
+});
+test("daily targets in decimal hours preserve all existing minute values", () => {
+  assert.equal(goalMinutes(1.5), 90);
+  for (let m = 1; m <= 1440; m++) assert.equal(goalMinutes(hoursForGoal(m)), m);
 });

@@ -43,6 +43,9 @@ import {
   defaults,
   duration,
   clock,
+  hoursForGoal,
+  goalMinutes,
+  sessionMinutes,
   total,
   fresh,
   elapsed,
@@ -68,6 +71,37 @@ const Icon = ({ title, icon: I, fn, cls = "" }) => (
     <I size={19} />
   </button>
 );
+function DurationFields({ name, title, minutes }) {
+  return (
+    <fieldset className="duration-fields">
+      <legend>{title}</legend>
+      <label>
+        Hours
+        <input
+          name={name + "Hours"}
+          type="number"
+          inputMode="numeric"
+          min="0"
+          max="4"
+          required
+          defaultValue={Math.floor(minutes / 60)}
+        />
+      </label>
+      <label>
+        Minutes
+        <input
+          name={name + "Minutes"}
+          type="number"
+          inputMode="numeric"
+          min="0"
+          max="59"
+          required
+          defaultValue={minutes % 60}
+        />
+      </label>
+    </fieldset>
+  );
+}
 function Modal({ title, close, children }) {
   const el = useRef();
   useEffect(() => {
@@ -140,6 +174,7 @@ function Dashboard({ user }) {
   const left = timer.left - elapsed(timer, now),
     running = !!timer.started,
     active = timer.left < timer.length || running;
+  const countdown = clock(left, timer.length);
   function update(t) {
     setTimer(store(key, t));
     tick(Date.now());
@@ -237,8 +272,8 @@ function Dashboard({ user }) {
   }, [modal]);
   useEffect(() => {
     document.title =
-      (running ? clock(left) + " · " : "") + "FocusGrove · " + titles[page];
-  }, [left, running, page]);
+      (running ? countdown + " · " : "") + "FocusGrove · " + titles[page];
+  }, [countdown, running, page]);
   useEffect(() => {
     const until =
       running && !timer.rest ? timer.started + timer.left * 1000 : 0;
@@ -282,13 +317,20 @@ function Dashboard({ user }) {
     err("");
     try {
       if (modal === "prefs") {
-        const p = Object.fromEntries(
-          Object.keys(defaults).map((k) => [k, +f[k]]),
-        );
+        const p = {
+          pomodoro: sessionMinutes(
+            +f.pomodoroHours,
+            +f.pomodoroMinutes,
+            "Pomodoro",
+          ),
+          focus: sessionMinutes(+f.focusHours, +f.focusMinutes, "Focus timer"),
+          short: +f.short,
+          long: +f.long,
+        };
         setPrefs(store("prefs", p));
         update(fresh(p, timer.mode, timer.round, timer.rest));
       } else if (modal === "goal") {
-        change({ goal: +f.goal });
+        change({ goal: goalMinutes(+f.goal) });
         say("Daily target updated.");
       } else if (["login", "signup", "reset"].includes(modal)) {
         if (modal === "signup" && !f.name.trim())
@@ -370,7 +412,7 @@ function Dashboard({ user }) {
         />
       </div>
       <div className="time" role="timer">
-        {clock(left)}
+        {countdown}
       </div>
       <div className="round">
         {timer.mode === "pomodoro" ? (
@@ -494,7 +536,7 @@ function Dashboard({ user }) {
           {running && page ? (
             <button className="soft" onClick={() => go(0)}>
               <Timer />
-              {clock(left)}
+              {countdown}
             </button>
           ) : (
             <span className="date">
@@ -697,42 +739,62 @@ function Dashboard({ user }) {
             <form onSubmit={submit}>
               {modal === "goal" && (
                 <>
-                  <p>Choose how much focused study time to aim for each day.</p>
+                  <p>
+                    Enter your target in hours. For example, 1.5 means 1 hour
+                    and 30 minutes.
+                  </p>
                   <label>
-                    Minutes per day
+                    Hours per day
                     <input
                       name="goal"
                       type="number"
-                      min="1"
-                      max="1440"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      max="24"
                       required
-                      defaultValue={goal}
+                      defaultValue={hoursForGoal(goal)}
                     />
                   </label>
                 </>
               )}
-              {modal === "prefs" &&
-                Object.keys(defaults).map((k, i) => (
-                  <label key={k}>
-                    {
-                      [
-                        "Pomodoro",
-                        "Short break",
-                        "Long break after 4 rounds",
-                        "Focus timer",
-                      ][i]
-                    }{" "}
-                    (minutes)
+              {modal === "prefs" && (
+                <>
+                  <DurationFields
+                    name="pomodoro"
+                    title="Pomodoro"
+                    minutes={prefs.pomodoro}
+                  />
+                  <DurationFields
+                    name="focus"
+                    title="Focus timer"
+                    minutes={prefs.focus}
+                  />
+                  <p>Set each session from 1 minute to 4 hours.</p>
+                  <label>
+                    Short break (minutes)
                     <input
                       type="number"
+                      name="short"
                       min="1"
                       max="240"
                       required
-                      name={k}
-                      defaultValue={prefs[k]}
+                      defaultValue={prefs.short}
                     />
                   </label>
-                ))}
+                  <label>
+                    Long break after 4 rounds (minutes)
+                    <input
+                      type="number"
+                      name="long"
+                      min="1"
+                      max="240"
+                      required
+                      defaultValue={prefs.long}
+                    />
+                  </label>
+                </>
+              )}
               {["login", "signup", "reset"].includes(modal) && (
                 <>
                   <p>
@@ -992,12 +1054,10 @@ function Chat({ messages, members, uid, room, fail }) {
                 {members.find((u) => u.id === m.uid)?.name || "Former member"}
               </b>
               <small>
-                {m.at
-                  ?.toDate()
-                  .toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+                {m.at?.toDate().toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </small>
               {m.uid === uid && (
                 <Icon

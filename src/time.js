@@ -18,8 +18,20 @@ export function duration(s) {
         ? Math.floor(s) + "s"
         : "0m";
 }
-export const clock = (s) =>
-  [Math.floor(s / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+export function clock(seconds, length = seconds) {
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60];
+  if (length >= 3600) parts.unshift(Math.floor(seconds / 3600));
+  return parts.map((n) => String(n).padStart(2, "0")).join(":");
+}
+// Keep stored preferences and Firebase goals in whole minutes.
+export const hoursForGoal = (minutes) => Number((minutes / 60).toFixed(2));
+export const goalMinutes = (hours) => Math.round(hours * 60);
+export function sessionMinutes(hours, minutes, label) {
+  const value = hours * 60 + minutes;
+  if (!Number.isInteger(value) || value < 1 || value > 240)
+    throw Error(label + " must be between 1 minute and 4 hours.");
+  return value;
+}
 export const total = (sessions, d, n = 1) =>
   sessions
     .filter((s) => s.day >= d && s.day < d + n)

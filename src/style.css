@@ -597,6 +597,27 @@ dialog::backdrop {
 .dialog .wide {
   margin-top: 22px;
 }
+.duration-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  border: 0;
+  padding: 0;
+  margin: 20px 0 0;
+  min-width: 0;
+}
+.duration-fields legend {
+  font-weight: 750;
+  padding: 0;
+}
+.duration-fields label {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.duration-fields input {
+  color: #172f26;
+}
 label {
   display: block;
   margin-top: 16px;
