@@ -196,7 +196,22 @@ function Dashboard({ user, pinned, setPinned }) {
   const left = timer.left - elapsed(timer, now),
     running = !!timer.started,
     active = timer.left < timer.length || running;
-  const countdown = clock(left, timer.length);
+  const remaining = Math.max(0, goal * 60 - dayTime);
+  const automatic = prefs.autoRounds && timer.mode === "pomodoro";
+  const rounds =
+    active && timer.rounds
+      ? timer.rounds
+      : automatic
+        ? timer.round -
+          1 +
+          Math.max(1, Math.ceil(remaining / (prefs.pomodoro * 60)))
+        : (prefs.rounds ?? 4);
+  const length =
+    automatic && !active && !timer.rest && remaining
+      ? Math.min(timer.length, remaining)
+      : timer.length;
+  const countdown = clock(active ? left : length, length);
+  const [autoRounds, setAutoRounds] = useState(!!prefs.autoRounds);
   function update(t) {
     setTimer(store(key, t));
     tick(Date.now());
@@ -368,6 +383,7 @@ function Dashboard({ user, pinned, setPinned }) {
   }, [toast]);
   useEffect(() => {
     err("");
+    if (modal === "prefs") setAutoRounds(!!prefs.autoRounds);
   }, [modal]);
   useEffect(() => {
     document.title =
@@ -455,11 +471,13 @@ function Dashboard({ user, pinned, setPinned }) {
           focus: sessionMinutes(+f.focusHours, +f.focusMinutes, "Focus timer"),
           short: +f.short,
           long: +f.long,
+          rounds: +f.rounds,
+          autoRounds,
         };
         setPrefs(store("prefs", p));
         const enabled = f.notifications === "on";
         setNotifications(store("notifications", enabled));
-        update(fresh(p, timer.mode, timer.round, timer.rest));
+        update(fresh(p, timer.mode, 1, timer.rest));
       } else if (modal === "goal") {
         change({ goal: goalMinutes(+f.goal) });
         say("Daily target updated.");
@@ -548,15 +566,16 @@ function Dashboard({ user, pinned, setPinned }) {
       <div className="round">
         {timer.mode === "pomodoro" ? (
           <>
-            {[1, 2, 3, 4].map((n) => (
-              <i key={n} className={n <= timer.round ? "lit" : ""} />
-            ))}
+            {rounds <= 8 &&
+              Array.from({ length: rounds }, (_, i) => i + 1).map((n) => (
+                <i key={n} className={n <= timer.round ? "lit" : ""} />
+              ))}
             <span>
               {timer.rest
-                ? timer.round === 4
+                ? timer.round >= rounds
                   ? "Long break"
                   : "Short break"
-                : "Session " + timer.round + " of 4"}
+                : "Session " + timer.round + " of " + rounds}
             </span>
           </>
         ) : (
@@ -574,6 +593,9 @@ function Dashboard({ user, pinned, setPinned }) {
                 ? pause(timer, Date.now())
                 : {
                     ...timer,
+                    length,
+                    left: active ? timer.left : length,
+                    rounds,
                     id: timer.id || crypto.randomUUID(),
                     started: Date.now(),
                   },
@@ -1018,7 +1040,38 @@ function Dashboard({ user, pinned, setPinned }) {
                     />
                   </label>
                   <label>
-                    Long break after 4 rounds (minutes)
+                    Sessions before a long break
+                    <input
+                      name="rounds"
+                      type="number"
+                      min="1"
+                      max="1440"
+                      required
+                      readOnly={autoRounds}
+                      defaultValue={prefs.rounds ?? 4}
+                    />
+                  </label>
+                  <label
+                    style={{ display: "flex", alignItems: "center", gap: 10 }}
+                  >
+                    <input
+                      style={{ width: 18, height: 18 }}
+                      type="checkbox"
+                      checked={autoRounds}
+                      onChange={(e) => setAutoRounds(e.target.checked)}
+                    />
+                    Match sessions to my remaining daily goal
+                  </label>
+                  {autoRounds && (
+                    <p>
+                      FocusGrove calculates the number of sessions using your
+                      Pomodoro duration and shortens the last session to fit.
+                      Once you reach your goal, extra sessions use the full
+                      duration.
+                    </p>
+                  )}
+                  <label>
+                    Long break (minutes)
                     <input
                       type="number"
                       name="long"

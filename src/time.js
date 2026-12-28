@@ -42,7 +42,8 @@ export function fresh(
   round = 1,
   rest = false,
 ) {
-  const length = prefs[rest ? (round === 4 ? "long" : "short") : mode] * 60;
+  const length =
+    prefs[rest ? (round >= (prefs.rounds ?? 4) ? "long" : "short") : mode] * 60;
   return { mode, round, rest, length, left: length, started: 0, parts: [] };
 }
 export function elapsed(timer, now) {
@@ -94,6 +95,17 @@ export function entries(timer, now) {
 export function next(timer, prefs) {
   if (timer.mode === "focus") return fresh(prefs, "focus");
   return timer.rest
-    ? fresh(prefs, "pomodoro", (timer.round % 4) + 1)
-    : fresh(prefs, "pomodoro", timer.round, true);
+    ? fresh(
+        prefs,
+        "pomodoro",
+        timer.round >= (timer.rounds ?? prefs.rounds ?? 4)
+          ? 1
+          : timer.round + 1,
+      )
+    : fresh(
+        { ...prefs, rounds: timer.rounds ?? prefs.rounds },
+        "pomodoro",
+        timer.round,
+        true,
+      );
 }
