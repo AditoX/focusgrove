@@ -29,7 +29,6 @@ import {
   Trash2,
   SkipForward,
   LogIn,
-  Clock3,
   Square,
   Shield,
   Download,
@@ -145,7 +144,8 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Desktop update · Get FocusGrove {installedVersion} with live daily study group rankings
+        Desktop update · Get FocusGrove {installedVersion} with live daily study
+        group rankings
       </a>
       <Icon
         title="Dismiss desktop update"
@@ -955,31 +955,7 @@ function Dashboard({ user, pinned, setPinned }) {
         ) : page === 1 ? (
           <>
             <Week {...{ all, today, week, goal }} />
-            <section className="card history">
-              <h2>
-                <Clock3 />
-                Session history
-              </h2>
-              {sessions.length ? (
-                [...sessions]
-                  .sort((a, b) => b.at - a.at)
-                  .map((s) => (
-                    <div className="line row" key={s.id}>
-                      <b>{s.mode === "focus" ? "Focus timer" : "Pomodoro"}</b>
-                      <span>
-                        {date(s.day, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <strong>{duration(s.seconds)}</strong>
-                    </div>
-                  ))
-              ) : (
-                <p>Finish a focus session to see it here.</p>
-              )}
-            </section>
+            <SessionGraph sessions={sessions} today={today} />
           </>
         ) : !room ? (
           <section className="card empty">
@@ -1347,6 +1323,86 @@ function Progress({ value, goal }) {
         <p>{pct === 100 ? "Daily target reached!" : "Focused today"}</p>
       </div>
     </div>
+  );
+}
+function SessionGraph({ sessions, today }) {
+  const [offset, setOffset] = useState(0);
+  const start = today - 6 + offset * 7;
+  const days = Array.from({ length: 7 }, (_, i) => ({
+    day: start + i,
+    focus: 0,
+    pomodoro: 0,
+  }));
+  for (const session of sessions) {
+    const bucket = days[session.day - start];
+    if (bucket)
+      bucket[session.mode === "focus" ? "focus" : "pomodoro"] +=
+        session.seconds;
+  }
+  const peak = Math.max(1, ...days.map((d) => d.focus + d.pomodoro));
+  return (
+    <section className="card session-graph">
+      <div className="row">
+        <h2>
+          <ChartNoAxesColumn />
+          Study time by timer
+        </h2>
+        <div className="row">
+          <Icon
+            title="Previous seven days"
+            icon={ChevronLeft}
+            fn={() => setOffset(offset - 1)}
+          />
+          <span>
+            {date(start)} – {date(start + 6)}
+          </span>
+          <button
+            className="icon"
+            aria-label="Next seven days"
+            disabled={!offset}
+            onClick={() => setOffset(offset + 1)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      </div>
+      <div className="session-key">
+        <span>Focus timer</span>
+        <span>Pomodoro</span>
+      </div>
+      {days.map(({ day, focus, pomodoro }) => (
+        <div
+          className="session-day"
+          key={day}
+          title={
+            date(day) +
+            " · Focus timer " +
+            duration(focus) +
+            " · Pomodoro " +
+            duration(pomodoro)
+          }
+        >
+          <span>{date(day)}</span>
+          <div
+            className="session-track"
+            role="img"
+            aria-label={
+              "Focus timer " +
+              duration(focus) +
+              ", Pomodoro " +
+              duration(pomodoro)
+            }
+          >
+            <i style={{ width: (focus / peak) * 100 + "%" }} />
+            <i style={{ width: (pomodoro / peak) * 100 + "%" }} />
+          </div>
+          <strong>{duration(focus + pomodoro)}</strong>
+        </div>
+      ))}
+      {!days.some((d) => d.focus + d.pomodoro) && (
+        <p>No saved sessions in these seven days.</p>
+      )}
+    </section>
   );
 }
 function Week({ all, today, week, goal, more }) {
