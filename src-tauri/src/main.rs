@@ -6,6 +6,11 @@ fn open_browser() -> Result<(), String> {
 }
 
 #[tauri::command]
+fn open_downloads() -> Result<(), String> {
+    open::that("https://focusgrove-aditox.vercel.app/download/").map_err(|err| err.to_string())
+}
+
+#[tauri::command]
 fn pin_timer(window: tauri::Window, enabled: bool) -> Result<(), String> {
     window
         .set_always_on_top(enabled)
@@ -35,6 +40,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             open_browser,
+            open_downloads,
             pin_timer,
             timer_done,
             notify_user

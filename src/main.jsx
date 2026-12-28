@@ -58,6 +58,7 @@ import {
   entries,
   next,
 } from "./time";
+import { version as installedVersion } from "../package.json";
 const desktop = isTauri();
 if (import.meta.env.MODE !== "desktop") import("./web-install");
 const read = (key, fallback) =>
@@ -132,6 +133,62 @@ function Modal({ title, close, children }) {
         {children}
       </div>
     </dialog>
+  );
+}
+function DesktopUpdate() {
+  const [release, setRelease] = useState("");
+  useEffect(() => {
+    async function check() {
+      try {
+        const response = await fetch(
+          "https://focusgrove-aditox.vercel.app/desktop-release.json",
+          { cache: "no-store" },
+        );
+        if (!response.ok) return;
+        const { version } = await response.json();
+        if (
+          !/^\d+\.\d+\.\d+$/.test(version) ||
+          version.localeCompare(installedVersion, "en", { numeric: true }) <=
+            0 ||
+          read("dismissedRelease", "") === version
+        )
+          return;
+        setRelease(version);
+        if (
+          read("notifications", true) &&
+          read("announcedRelease", "") !== version
+        ) {
+          await invoke("notify_user", {
+            title: "FocusGrove update available",
+            body: "Open FocusGrove to download version " + version + ".",
+          });
+          store("announcedRelease", version);
+        }
+      } catch (error) {
+        console.warn("Could not check desktop updates", error);
+      }
+    }
+    check();
+    const interval = setInterval(check, 6 * 3600000);
+    return () => clearInterval(interval);
+  }, []);
+  return (
+    release && (
+      <div className="row soft" role="status">
+        FocusGrove {release} is available
+        <button onClick={() => invoke("open_downloads")}>
+          Download update
+        </button>
+        <Icon
+          title="Dismiss update"
+          icon={X}
+          fn={() => {
+            store("dismissedRelease", release);
+            setRelease("");
+          }}
+        />
+      </div>
+    )
   );
 }
 function App() {
@@ -261,7 +318,9 @@ function Dashboard({ user, pinned, setPinned }) {
       else setSessions(store("sessions", [...read("sessions", []), ...items]));
     }
     update(
-      complete ? { ...next({ ...timer, rounds }, prefs), rounds } : fresh(prefs, timer.mode, timer.round),
+      complete
+        ? { ...next({ ...timer, rounds }, prefs), rounds }
+        : fresh(prefs, timer.mode, timer.round),
     );
     say(
       timer.rest
@@ -633,6 +692,7 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
+      {desktop && <DesktopUpdate />}
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>
