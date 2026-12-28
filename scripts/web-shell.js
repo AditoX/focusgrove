@@ -1,12 +1,15 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 export function webShell() {
   return {
     name: "offline-web-shell",
     writeBundle({ dir }, bundle) {
+      mkdirSync(dir + "/app", { recursive: true });
+      copyFileSync(dir + "/index.html", dir + "/app/index.html");
       const files = [
         "/",
+        "/app/",
         "/grove.svg",
         "/camp.svg",
         "/valley.webp",
@@ -20,7 +23,11 @@ export function webShell() {
       const worker = readFileSync("scripts/service-worker.js", "utf8");
       const hash = createHash("sha256").update(worker);
       for (const file of files)
-        hash.update(readFileSync(dir + (file === "/" ? "/index.html" : file)));
+        hash.update(
+          readFileSync(
+            dir + (file === "/" || file === "/app/" ? "/index.html" : file),
+          ),
+        );
       const version = hash.digest("hex").slice(0, 16);
       writeFileSync(
         dir + "/sw.js",

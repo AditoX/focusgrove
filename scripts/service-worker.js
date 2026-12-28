@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
     !FILES.includes(url.pathname)
   )
     return;
-  if (url.pathname === "/") {
+  if (url.pathname === "/" || url.pathname === "/app/") {
     if (request.mode === "navigate")
       event.respondWith(
         fetch(request).catch(() => caches.match("/", { cacheName: CACHE })),

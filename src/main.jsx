@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
 import "./style.css";
+import LandingPage from "./LandingPage";
 import {
   Timer,
   ChartNoAxesColumn,
@@ -215,6 +216,7 @@ function DesktopUpdate() {
   );
 }
 function App() {
+  if (!desktop && window.location.pathname === "/") return <LandingPage />;
   const [pinned, setPinned] = useState(false);
   const [user, setUser] = useState(undefined);
   useEffect(() => cloud.observe(setUser), []);
@@ -274,7 +276,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const focusEnd = focusStart ? focusStart + timer.left * 1000 : 0;
   const dailySeconds = Math.min(
     86400,
-    total(sessions, today) + total(entries(timer, focusStart || now), today),
+    total(sessions, today) + total(entries(timer, timer.started || now), today),
   );
   const member = {
     name,
