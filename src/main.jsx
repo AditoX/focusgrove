@@ -261,7 +261,7 @@ function Dashboard({ user, pinned, setPinned }) {
       else setSessions(store("sessions", [...read("sessions", []), ...items]));
     }
     update(
-      complete ? next(timer, prefs) : fresh(prefs, timer.mode, timer.round),
+      complete ? next({ ...timer, rounds }, prefs) : fresh(prefs, timer.mode, timer.round),
     );
     say(
       timer.rest
