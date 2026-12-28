@@ -935,34 +935,34 @@ summary {
 }
 .session-key span::before {
   content: "";
-  height: 10px;
-  width: 10px;
-  border-radius: 3px;
+  width: 19px;
+  border-top: 3px solid var(--green);
 }
-.session-day {
-  display: grid;
-  grid-template-columns: 55px 1fr 66px;
-  gap: 12px;
-  align-items: center;
-  margin: 12px 0;
-  font-size: 13px;
-}
-.session-day strong {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.session-track {
-  display: flex;
-  height: 15px;
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--soft);
-}
-.session-track i:first-child,
-.session-key span:first-child::before {
-  background: var(--green);
-}
-.session-track i:last-child,
 .session-key span:last-child::before {
-  background: #d39926;
+  border-color: #ab7413;
+  border-top-style: dashed;
+}
+.session-plot {
+  width: 100%;
+  height: auto;
+  max-height: 325px;
+  display: block;
+  stroke: none;
+}
+.session-plot text {
+  font:
+    12px "Manrope Variable",
+    sans-serif;
+  fill: var(--muted);
+}
+.session-plot .series-focus {
+  color: var(--green);
+}
+.session-plot .series-pomodoro {
+  color: #ab7413;
+}
+@media (max-width: 600px) {
+  .session-plot text {
+    font-size: 19px;
+  }
 }

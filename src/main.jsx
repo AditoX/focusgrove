@@ -1339,7 +1339,13 @@ function SessionGraph({ sessions, today }) {
       bucket[session.mode === "focus" ? "focus" : "pomodoro"] +=
         session.seconds;
   }
-  const peak = Math.max(1, ...days.map((d) => d.focus + d.pomodoro));
+  const peakMinutes = Math.max(
+    3,
+    ...days.map((d) => Math.max(d.focus, d.pomodoro) / 60),
+  );
+  const step = Math.ceil(peakMinutes / 3);
+  const x = (index) => 48 + index * 96;
+  const y = (seconds) => 154 - (138 * seconds) / (step * 180);
   return (
     <section className="card session-graph">
       <div className="row">
@@ -1370,35 +1376,71 @@ function SessionGraph({ sessions, today }) {
         <span>Focus timer</span>
         <span>Pomodoro</span>
       </div>
-      {days.map(({ day, focus, pomodoro }) => (
-        <div
-          className="session-day"
-          key={day}
-          title={
-            date(day) +
-            " · Focus timer " +
-            duration(focus) +
-            " · Pomodoro " +
-            duration(pomodoro)
-          }
-        >
-          <span>{date(day)}</span>
-          <div
-            className="session-track"
-            role="img"
-            aria-label={
-              "Focus timer " +
-              duration(focus) +
-              ", Pomodoro " +
-              duration(pomodoro)
-            }
-          >
-            <i style={{ width: (focus / peak) * 100 + "%" }} />
-            <i style={{ width: (pomodoro / peak) * 100 + "%" }} />
-          </div>
-          <strong>{duration(focus + pomodoro)}</strong>
-        </div>
-      ))}
+      <svg
+        className="session-plot"
+        viewBox="0 0 654 184"
+        role="img"
+        aria-label={
+          "Daily study time in minutes. " +
+          days
+            .map(
+              (d) =>
+                date(d.day) +
+                ": Focus timer " +
+                duration(d.focus) +
+                ", Pomodoro " +
+                duration(d.pomodoro),
+            )
+            .join(". ")
+        }
+      >
+        {[0, 1, 2, 3].map((tick) => (
+          <g key={tick}>
+            <line
+              x1={48}
+              x2={624}
+              y1={154 - 46 * tick}
+              y2={154 - 46 * tick}
+              stroke="var(--line)"
+            />
+            <text x={40} y={158 - 46 * tick} textAnchor="end">
+              {tick * step}m
+            </text>
+          </g>
+        ))}
+        {days.map((d, i) => (
+          <text key={d.day} x={x(i)} y={178} textAnchor="middle">
+            {date(d.day)}
+          </text>
+        ))}
+        {["focus", "pomodoro"].map((mode) => (
+          <g key={mode} className={"series-" + mode}>
+            <polyline
+              points={days.map((d, i) => x(i) + "," + y(d[mode])).join(" ")}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinejoin="round"
+              strokeDasharray={mode === "pomodoro" ? "6 4" : undefined}
+            />
+            {days.map((d, i) => (
+              <circle
+                key={d.day}
+                cx={x(i)}
+                cy={y(d[mode])}
+                r={mode === "focus" ? 4 : 2.5}
+                fill="currentColor"
+              >
+                <title>
+                  {date(d.day)} ·{" "}
+                  {mode === "focus" ? "Focus timer" : "Pomodoro"} ·{" "}
+                  {duration(d[mode])}
+                </title>
+              </circle>
+            ))}
+          </g>
+        ))}
+      </svg>
       {!days.some((d) => d.focus + d.pomodoro) && (
         <p>No saved sessions in these seven days.</p>
       )}
