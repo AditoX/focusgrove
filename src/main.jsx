@@ -135,6 +135,28 @@ function Modal({ title, close, children }) {
     </dialog>
   );
 }
+function ReleaseNotice() {
+  const [visible, setVisible] = useState(
+    () => read("hiddenDesktopNotice", "") !== installedVersion,
+  );
+  if (!visible) return null;
+  return (
+    <aside className="release-notice" role="status">
+      <a href="/download/">
+        Desktop update · Get FocusGrove {installedVersion} with custom Pomodoro
+        sessions matched to your daily goal
+      </a>
+      <Icon
+        title="Dismiss desktop update"
+        icon={X}
+        fn={() => {
+          store("hiddenDesktopNotice", installedVersion);
+          setVisible(false);
+        }}
+      />
+    </aside>
+  );
+}
 function DesktopUpdate() {
   const [release, setRelease] = useState("");
   useEffect(() => {
@@ -692,7 +714,7 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
-      {desktop && <DesktopUpdate />}
+      {desktop ? <DesktopUpdate /> : <ReleaseNotice />}
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>

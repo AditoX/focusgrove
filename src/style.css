@@ -900,3 +900,19 @@ summary {
     max-width: 16vw;
   }
 }
+.release-notice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4%;
+  background: var(--soft);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .release-notice {
+    display: none;
+  }
+}
