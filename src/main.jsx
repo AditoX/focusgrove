@@ -268,7 +268,20 @@ function Dashboard({ user, pinned, setPinned }) {
     all = sessions.concat(live),
     dayTime = total(all, today),
     weekTime = total(sessions, week, 7);
-  const member = { name, week, seconds: Math.min(604800, weekTime) };
+  const dailySeconds = Math.min(86400, total(sessions, today));
+  const member = {
+    name,
+    week,
+    seconds: Math.min(604800, weekTime),
+    day: today,
+    dailySeconds,
+  };
+  const dailyRanked = members
+    .map((m) => ({
+      ...m,
+      seconds: m.day === today ? (m.dailySeconds ?? 0) : 0,
+    }))
+    .sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
   const ranked = members
     .map((m) => ({ ...m, seconds: m.week === week ? m.seconds : 0 }))
     .sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
@@ -400,7 +413,7 @@ function Dashboard({ user, pinned, setPinned }) {
   useEffect(() => {
     if (uid && loaded)
       rooms.forEach((r) => cloud.score(uid, r.id, member).catch(fail));
-  }, [weekTime, week, name, rooms, loaded]);
+  }, [dailySeconds, today, weekTime, week, name, rooms, loaded]);
   useEffect(() => {
     setMembers([]);
     setMessages([]);
@@ -905,7 +918,8 @@ function Dashboard({ user, pinned, setPinned }) {
               {room ? (
                 <>
                   <h3>{room.name}</h3>
-                  <Ranks rows={ranked.slice(0, 3)} uid={uid} />
+                  <small>Daily leaderboard · Resets at midnight IST</small>
+                  <Ranks rows={dailyRanked.slice(0, 3)} uid={uid} />
                   <button className="link" onClick={() => go(2)}>
                     Open group chat <ArrowRight />
                   </button>
@@ -1233,8 +1247,9 @@ function Dashboard({ user, pinned, setPinned }) {
               {["create", "join"].includes(modal) && (
                 <>
                   <p>
-                    Your group sees your display name, weekly focus time and
-                    chat messages. Only share the invite code with friends.
+                    Your group sees your display name, daily and weekly focus
+                    time and chat messages. Only share the invite code with
+                    friends.
                   </p>
                   <label>
                     {modal === "create" ? "Group name" : "Invite code"}
