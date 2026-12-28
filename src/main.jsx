@@ -199,7 +199,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const remaining = Math.max(0, goal * 60 - dayTime);
   const automatic = prefs.autoRounds && timer.mode === "pomodoro";
   const rounds =
-    active && timer.rounds
+    (active || timer.rest) && timer.rounds
       ? timer.rounds
       : automatic
         ? timer.round -
@@ -261,7 +261,7 @@ function Dashboard({ user, pinned, setPinned }) {
       else setSessions(store("sessions", [...read("sessions", []), ...items]));
     }
     update(
-      complete ? next({ ...timer, rounds }, prefs) : fresh(prefs, timer.mode, timer.round),
+      complete ? { ...next({ ...timer, rounds }, prefs), rounds } : fresh(prefs, timer.mode, timer.round),
     );
     say(
       timer.rest
