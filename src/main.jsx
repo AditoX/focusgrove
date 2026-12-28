@@ -942,7 +942,7 @@ function Dashboard({ user, pinned, setPinned }) {
                 <>
                   <h3>{room.name}</h3>
                   <small>Live daily leaderboard · Resets at midnight IST</small>
-                  <Ranks daily rows={dailyRanked.slice(0, 3)} uid={uid} />
+                  <Ranks daily rows={dailyRanked} uid={uid} />
                   <button className="link" onClick={() => go(2)}>
                     Open group chat <ArrowRight />
                   </button>
