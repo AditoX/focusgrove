@@ -3,7 +3,7 @@
   "name": "FocusGrove",
   "short_name": "FocusGrove",
   "description": "Study with a focus timer, daily goals and private groups.",
-  "start_url": "/app/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#163f2e",
