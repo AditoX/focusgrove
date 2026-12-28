@@ -42,6 +42,8 @@ import {
 import { isTauri, invoke } from "@tauri-apps/api/core";
 import * as cloud from "./cloud";
 import {
+  START,
+  DAY,
   dayOf,
   weekOf,
   date,
@@ -268,19 +270,31 @@ function Dashboard({ user, pinned, setPinned }) {
     all = sessions.concat(live),
     dayTime = total(all, today),
     weekTime = total(sessions, week, 7);
-  const dailySeconds = Math.min(86400, total(sessions, today));
+  // Publish the baseline and interval once. Each viewer advances the clock locally.
+  const focusStart = timer.rest ? 0 : timer.started;
+  const focusEnd = focusStart ? focusStart + timer.left * 1000 : 0;
+  const dailySeconds = Math.min(
+    86400,
+    total(sessions, today) + total(entries(timer, focusStart || now), today),
+  );
   const member = {
     name,
     week,
     seconds: Math.min(604800, weekTime),
     day: today,
     dailySeconds,
+    focusStart,
+    focusEnd,
   };
   const dailyRanked = members
-    .map((m) => ({
-      ...m,
-      seconds: m.day === today ? (m.dailySeconds ?? 0) : 0,
-    }))
+    .map((m) => {
+      const score = m.id === uid ? member : m;
+      const baseline = score.day === today ? (score.dailySeconds ?? 0) : 0;
+      const start = Math.max(score.focusStart || 0, START + today * DAY);
+      const end = Math.min(now, score.focusEnd || 0);
+      const seconds = baseline + Math.max(0, Math.floor((end - start) / 1000));
+      return { ...m, seconds: Math.min(86400, seconds) };
+    })
     .sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
   const ranked = members
     .map((m) => ({ ...m, seconds: m.week === week ? m.seconds : 0 }))
@@ -413,7 +427,17 @@ function Dashboard({ user, pinned, setPinned }) {
   useEffect(() => {
     if (uid && loaded)
       rooms.forEach((r) => cloud.score(uid, r.id, member).catch(fail));
-  }, [dailySeconds, today, weekTime, week, name, rooms, loaded]);
+  }, [
+    dailySeconds,
+    focusStart,
+    focusEnd,
+    today,
+    weekTime,
+    week,
+    name,
+    rooms,
+    loaded,
+  ]);
   useEffect(() => {
     setMembers([]);
     setMessages([]);
@@ -918,8 +942,8 @@ function Dashboard({ user, pinned, setPinned }) {
               {room ? (
                 <>
                   <h3>{room.name}</h3>
-                  <small>Daily leaderboard · Resets at midnight IST</small>
-                  <Ranks rows={dailyRanked.slice(0, 3)} uid={uid} />
+                  <small>Live daily leaderboard · Resets at midnight IST</small>
+                  <Ranks daily rows={dailyRanked.slice(0, 3)} uid={uid} />
                   <button className="link" onClick={() => go(2)}>
                     Open group chat <ArrowRight />
                   </button>
@@ -1403,7 +1427,7 @@ function Empty({ mini, action }) {
     </div>
   );
 }
-function Ranks({ rows, uid }) {
+function Ranks({ rows, uid, daily }) {
   return rows.map((m) => (
     <div className="rank line" key={m.id}>
       <b>#{rows.findIndex((r) => r.seconds === m.seconds) + 1}</b>
@@ -1411,7 +1435,7 @@ function Ranks({ rows, uid }) {
         {m.name}
         {uid === m.id ? " (you)" : ""}
       </span>
-      <strong>{duration(m.seconds)}</strong>
+      <strong>{daily ? clock(m.seconds, 3600) : duration(m.seconds)}</strong>
     </div>
   ));
 }
