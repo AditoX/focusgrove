@@ -145,8 +145,7 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Desktop update · Get FocusGrove {installedVersion} with custom Pomodoro
-        sessions matched to your daily goal
+        Desktop update · Get FocusGrove {installedVersion} with live daily study group rankings
       </a>
       <Icon
         title="Dismiss desktop update"
