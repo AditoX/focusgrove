@@ -17,8 +17,11 @@ service cloud.firestore {
      && self(request.resource.data.owner);
    match /members/{uid} {
     allow read: if member(gid);
+    // Older clients replace the entire member document with weekly totals.
     allow delete: if self(uid);
     allow create, update: if self(uid) && existsAfter(/databases/$(database)/documents/groups/$(gid)) &&
+      (resource == null || !resource.data.keys().hasAny(['dailySeconds']) ||
+       request.resource.data.keys().hasAll(['day','dailySeconds'])) &&
       request.resource.data.keys().hasOnly(['name','week','seconds','day','dailySeconds','focusStart','focusEnd']) &&
       validText(request.resource.data.name,32) && request.resource.data.week is int &&
       request.resource.data.seconds is int && request.resource.data.seconds >= 0 &&
