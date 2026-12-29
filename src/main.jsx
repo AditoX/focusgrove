@@ -277,7 +277,7 @@ function App() {
   if (user === undefined)
     return (
       <div className="loading">
-        <img src="/grove.svg" width="54" alt="Loading FocusGrove" />
+        <img src="/grove-red.svg" width="54" alt="Loading FocusGrove" />
       </div>
     );
   return (
@@ -923,7 +923,7 @@ function Dashboard({ user, pinned, setPinned }) {
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>
-            <img src="/grove.svg" alt="" />
+            <img src="/grove-red.svg" alt="" />
             FocusGrove
           </button>
           <nav>

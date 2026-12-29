@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" preserveAspectRatio="none">
  <defs>
-  <radialGradient id="sky"><stop stop-color="#cb1e36" stop-opacity=".52"/><stop offset="1" stop-color="#ae1428" stop-opacity="0"/></radialGradient>
-  <pattern id="sun" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#ff5157"/></pattern>
-  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.35" fill="#fd3845"/></pattern>
+  <radialGradient id="sky"><stop stop-color="#cb2800" stop-opacity=".52"/><stop offset="1" stop-color="#ae2200" stop-opacity="0"/></radialGradient>
+  <pattern id="sun" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#ff3200"/></pattern>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.35" fill="#ff3200"/></pattern>
   <path id="ridge" d="M0 103L31 89 38 91 70 64 81 79 90 81 128 122 139 118 194 169 211 165 238 189 253 186 301 215 370 229 416 234 510 216 584 179 602 182 640 146 656 151 708 111 724 115 762 78 800 106V280H0Z"/>
   <path id="pine" d="M0 0L-5 18 -2 16 -9 31 -5 29 -13 46H13L5 29 9 31 2 16 5 18Z"/>
   <g id="wood">
@@ -18,11 +18,11 @@
  <ellipse fill="url(#sky)" cx="660" cy="176" rx="300" ry="176"/>
  <ellipse fill="url(#sky)" cx="76" cy="191" rx="251" ry="179"/>
  <circle fill="url(#sun)" cx="674" cy="126" r="54"/>
- <use href="#ridge" fill="#691724"/>
+ <use href="#ridge" fill="#691500"/>
  <use href="#ridge" fill="url(#dots)"/>
- <path fill="#380f18" d="M0 104L78 150 114 135 173 179 192 182 272 218 390 248 495 222 550 202 573 207 646 173 671 181 744 132 800 112V280H0Z"/>
+ <path fill="#380b00" d="M0 104L78 150 114 135 173 179 192 182 272 218 390 248 495 222 550 202 573 207 646 173 671 181 744 132 800 112V280H0Z"/>
  <use href="#ridge" transform="translate(0 65) scale(1 .88)" fill="url(#dots)" opacity=".43"/>
- <g fill="#100f13">
+ <g fill="#000000">
   <use href="#wood" y="115"/><use href="#wood" transform="translate(73 156) scale(.78)"/>
   <use href="#wood" transform="translate(136 188) scale(.54)"/>
   <use href="#wood" transform="translate(800 109) scale(-1.2 1.2)"/>
