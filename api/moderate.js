@@ -48,7 +48,7 @@ async function verdict(text, members) {
     /[a-z]\.[a-z]/i.test(text) ||
     words.some((w) => !vocabulary.has(w) || names.has(w))
   )
-    return "held";
+    return "privacy";
   const response = await fetch(
     "https://integrate.api.nvidia.com/v1/chat/completions",
     {
@@ -62,23 +62,18 @@ async function verdict(text, members) {
         model: "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
         temperature: 0,
         max_tokens: 128,
-        messages: [
-          {
-            role: "system",
-            content:
-              'Classify the student message. Bullying, threats, sexual content, harassment and private information are unsafe. Return JSON with "User Safety" set to "safe" or "unsafe".',
-          },
-          { role: "user", content: text },
-        ],
+        messages: [{ role: "user", content: text }],
       }),
     },
   );
   if (!response.ok) throw Error("NIM HTTP " + response.status);
   const choice = (await response.json()).choices?.[0];
-  return choice?.finish_reason === "stop" &&
-    JSON.parse(choice.message.content)["User Safety"] === "safe"
-    ? "approved"
-    : "held";
+  if (choice?.finish_reason !== "stop") return "incomplete";
+  const label = JSON.parse(choice.message.content)[
+    "User Safety"
+  ]?.toLowerCase();
+  if (label === "safe") return "approved";
+  return label === "unsafe" ? "unsafe" : "unexpected-format";
 }
 export default async function moderate(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -117,13 +112,17 @@ export default async function moderate(req, res) {
     });
     if (!item) return res.status(409).end();
     const group = doc(db, "groups", item.gid);
-    let status = "held";
+    let status = "unavailable";
     try {
       status = await verdict(
         item.text,
         await getDocs(collection(group, "members")),
       );
-    } catch (error) { console.warn("Moderation held", error.message.startsWith("NIM HTTP") ? error.message : error.name); }
+    } catch (error) {
+      status = error.message.startsWith("NIM HTTP")
+        ? error.message
+        : error.name;
+    }
     await runTransaction(db, async (tx) => {
       const current = await tx.get(ref);
       if (current.get("status") !== "reviewing") return;
@@ -138,8 +137,8 @@ export default async function moderate(req, res) {
         });
         tx.delete(ref);
       } else {
+        tx.update(ref, { status: "held", reason: status });
         status = "held";
-        tx.update(ref, { status });
       }
     });
     return res.json({ status });
