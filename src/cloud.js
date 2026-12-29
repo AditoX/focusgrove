@@ -29,7 +29,6 @@ import {
   writeBatch,
   runTransaction,
   getDoc,
-  addDoc,
   deleteDoc,
   query,
   orderBy,
@@ -180,12 +179,34 @@ export function watchGroup(id, members, messages, fail) {
     b();
   };
 }
-export const post = (uid, id, text) =>
-  addDoc(collection(db, "groups", id, "messages"), {
-    uid,
-    text,
-    at: serverTimestamp(),
+export async function post(uid, gid, text) {
+  const review = doc(collection(db, "chatReview"));
+  const cooldown = doc(db, "chatCooldown", uid);
+  await runTransaction(db, async (tx) => {
+    const last = (await tx.get(cooldown)).data()?.at?.toMillis();
+    const remaining = Math.ceil((last + 30000 - Date.now()) / 1000);
+    if (remaining > 0)
+      throw Error("Wait " + remaining + "s before sending again.");
+    tx.set(review, { uid, gid, text, status: "pending" });
+    tx.set(cooldown, { id: review.id, at: serverTimestamp() });
   });
+  try {
+    const origin = nativeLogin ? "https://focusgrove-aditox.vercel.app" : "";
+    const result = await fetch(origin + "/api/moderate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + (await auth.currentUser.getIdToken()),
+      },
+      body: JSON.stringify({ id: review.id }),
+    });
+    return result.ok && (await result.json()).status === "approved"
+      ? "Message sent."
+      : "Message held for review.";
+  } catch {
+    return "Message held for review.";
+  }
+}
 export const remove = (id, msg) =>
   deleteDoc(doc(db, "groups", id, "messages", msg));
 

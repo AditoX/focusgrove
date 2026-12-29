@@ -1,11 +1,28 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  function worker() { return request.auth != null && request.auth.uid == "nbnRFaALMzYPjEpEfZD93J4QrOH2"; }
   function self(uid) { return request.auth != null && request.auth.uid == uid; }
   function member(gid) {
     return request.auth != null && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
   }
   function validText(t, n) { return t is string && t.size() > 0 && t.size() <= n; }
+  match /chatCooldown/{uid} {
+   allow get: if self(uid);
+   allow create, update: if self(uid) && request.resource.data.keys().hasOnly(['at','id']) &&
+     request.resource.data.at == request.time &&
+     (resource == null || request.time >= resource.data.at + duration.value(30,'s')) &&
+     getAfter(/databases/$(database)/documents/chatReview/$(request.resource.data.id)).data.uid == uid;
+  }
+  match /chatReview/{id} {
+   allow get, update, delete: if worker();
+   allow create: if request.auth != null && self(request.resource.data.uid) &&
+     request.resource.data.keys().hasOnly(['uid','gid','text','status']) &&
+     request.resource.data.status == 'pending' && validText(request.resource.data.text,500) &&
+     member(request.resource.data.gid) &&
+     getAfter(/databases/$(database)/documents/chatCooldown/$(request.auth.uid)).data.id == id &&
+     getAfter(/databases/$(database)/documents/chatCooldown/$(request.auth.uid)).data.at == request.time;
+  }
   match /users/{uid} {
    allow read, write: if self(uid);
    match /{path=**} { allow read, write: if self(uid); }
@@ -16,7 +33,7 @@ service cloud.firestore {
      request.resource.data.keys().hasOnly(['name','owner']) && validText(request.resource.data.name,40)
      && self(request.resource.data.owner);
    match /members/{uid} {
-    allow read: if member(gid);
+    allow read: if member(gid) || worker();
     // Older clients replace the entire member document with weekly totals.
     allow delete: if self(uid);
     allow create, update: if self(uid) && existsAfter(/databases/$(database)/documents/groups/$(gid)) &&
@@ -36,10 +53,8 @@ service cloud.firestore {
          request.resource.data.focusEnd - request.resource.data.focusStart <= 14400000));
    }
    match /messages/{id} {
+    allow create: if worker();
     allow read: if member(gid);
-    allow create: if member(gid) && self(request.resource.data.uid) &&
-      request.resource.data.keys().hasOnly(['uid','text','at']) &&
-      validText(request.resource.data.text,500) && request.resource.data.at == request.time;
     allow delete: if member(gid) && self(resource.data.uid);
    }
   }

@@ -1802,6 +1802,14 @@ function Ranks({ rows, uid, daily }) {
   });
 }
 function Chat({ messages, members, uid, room, fail }) {
+  const [notice, setNotice] = useState("");
+  const [sending, setSending] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!seconds) return;
+    const timeout = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timeout);
+  }, [seconds]);
   const list = useRef();
   useEffect(() => {
     list.current.scrollTop = list.current.scrollHeight;
@@ -1844,26 +1852,45 @@ function Chat({ messages, members, uid, room, fail }) {
       </div>
       <form
         className="row"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const input = e.target.elements.text;
-          if (input.value.trim()) {
-            cloud.post(uid, room.id, input.value.trim()).catch(fail);
+          const text = input.value.trim();
+          if (!text || sending || seconds) return;
+          setSending(true);
+          try {
+            const result = await cloud.post(uid, room.id, text);
             input.value = "";
+            setNotice(result);
+            setSeconds(30);
+          } catch (error) {
+            setNotice(
+              error.message.startsWith("Wait ")
+                ? error.message
+                : "Could not submit. Please try again.",
+            );
+          } finally {
+            setSending(false);
           }
         }}
       >
         <input
+          readOnly={sending}
           name="text"
           required
           maxLength="500"
           aria-label="Message"
           placeholder="Send a message…"
         />
-        <button className="primary" aria-label="Send">
-          <Send />
+        <button
+          className="primary"
+          aria-label="Send"
+          disabled={sending || seconds > 0}
+        >
+          {seconds ? seconds + "s" : <Send />}
         </button>
       </form>
+      <small role="status">{notice}</small>
     </section>
   );
 }
