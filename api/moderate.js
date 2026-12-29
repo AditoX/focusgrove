@@ -76,9 +76,7 @@ async function verdict(text, members) {
   if (!response.ok) throw Error("NIM HTTP " + response.status);
   const choice = (await response.json()).choices?.[0];
   if (choice?.finish_reason !== "stop") return "incomplete";
-  const label = JSON.parse(choice.message.content)[
-    "User Safety"
-  ]?.toLowerCase();
+  const label = choice.message.content.trim().toLowerCase();
   if (label === "safe") return "approved";
   return label === "unsafe" ? "unsafe" : "unexpected-format";
 }
