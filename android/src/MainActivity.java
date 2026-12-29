@@ -66,7 +66,8 @@ public final class MainActivity extends Activity {
             if (!"https".equals(uri.getScheme())) return denied();
             if (!HOST.equals(uri.getHost())) {
                 return !r.isForMainFrame() && uri.getHost() != null &&
-                    uri.getHost().endsWith(".googleapis.com") ? null : denied();
+                    (uri.getHost().endsWith(".googleapis.com") ||
+                     "https://focusgrove-aditox.vercel.app/android-release.json".equals(uri.toString())) ? null : denied();
             }
             String path = uri.getPath();
             if (path == null || path.contains("..") || !path.startsWith("/")) return denied();
@@ -82,7 +83,7 @@ public final class MainActivity extends Activity {
             }
             Map<String,String> headers = new HashMap<>();
             headers.put("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
-                "img-src 'self' data:; font-src 'self' data:; connect-src https://*.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+                "img-src 'self' data:; font-src 'self' data:; connect-src https://*.googleapis.com https://focusgrove-aditox.vercel.app/android-release.json; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
             headers.put("Cache-Control", "no-store");
             try {
                 return new WebResourceResponse(mime, null, 200, "OK", headers, getAssets().open(path.substring(1)));
@@ -190,6 +191,36 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (PackageManager.NameNotFoundException ignored) { return ""; }
+        }
+        @JavascriptInterface public void downloads() {
+            runOnUiThread(() -> {
+                if (!visible) return;
+                try { browse("https://focusgrove-aditox.vercel.app/download/"); }
+                catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Open FocusGrove in your browser.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public boolean updateNotice(String release) {
+            if (!release.matches("[0-9]+[.][0-9]+[.][0-9]+")) return false;
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (!manager.areNotificationsEnabled()) return false;
+            manager.createNotificationChannel(new NotificationChannel("updates", "App updates",
+                NotificationManager.IMPORTANCE_DEFAULT));
+            if (manager.getNotificationChannel("updates").getImportance() == NotificationManager.IMPORTANCE_NONE)
+                return false;
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://focusgrove-aditox.vercel.app/download/"));
+            manager.notify(3, new Notification.Builder(MainActivity.this, "updates")
+                .setSmallIcon(R.drawable.timer).setAutoCancel(true)
+                .setContentTitle("FocusGrove update available")
+                .setContentText("Tap to download Android " + release + ".")
+                .setContentIntent(PendingIntent.getActivity(MainActivity.this, 3, intent, PendingIntent.FLAG_IMMUTABLE))
+                .build());
+            return true;
+        }
         @JavascriptInterface public void googleBrowser(String nonce) {
             runOnUiThread(() -> { if (visible) startLogin(nonce); });
         }

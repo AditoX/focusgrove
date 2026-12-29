@@ -25,7 +25,16 @@ try {
       alerts: false,
     };
     window.sessions = [];
+    window.updates = [];
     window.FocusGroveAndroid = {
+      version: () => "1.0.3",
+      updateNotice: (version) => {
+        window.updates.push(version);
+        return true;
+      },
+      downloads: () => {
+        window.openedDownloads = true;
+      },
       status: () => JSON.stringify(state),
       session: (end) => {
         window.sessions.push(end);
@@ -47,9 +56,27 @@ try {
       },
     };
   });
+  let release = "1.0.4";
+  await page.route("**/android-release.json", (route) =>
+    route.fulfill({
+      json: { version: release },
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
   await page.goto(process.env.URL || "http://localhost:4187/");
   const button = (name) => page.getByRole("button", { name, exact: true });
   await button("Choose apps").waitFor({ timeout: 5000 });
+  await button("Download update").click();
+  assert.ok(await page.evaluate(() => window.openedDownloads));
+  assert.deepEqual(await page.evaluate(() => window.updates), ["1.0.4"]);
+  await page.reload();
+  await button("Download update").waitFor();
+  assert.deepEqual(await page.evaluate(() => window.updates), []);
+  await button("Dismiss update").click();
+  release = "1.0.3";
+  await page.reload();
+  await button("Choose apps").waitFor();
+  assert.equal(await button("Download update").count(), 0);
   assert.equal(await page.getByText("Focus shield").count(), 0);
   await button("Choose apps").click();
   await page.getByRole("searchbox").fill("mess");

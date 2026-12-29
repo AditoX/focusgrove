@@ -914,7 +914,8 @@ summary {
 }
 @media (max-width: 760px) {
   .release-notice {
-    display: none;
+    font-size: 13px;
+    gap: 8px;
   }
 }
 .session-graph {

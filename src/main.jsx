@@ -139,41 +139,46 @@ function Modal({ title, close, children }) {
   );
 }
 function ReleaseNotice() {
+  const noticeId = "google-login-" + installedVersion;
   const [visible, setVisible] = useState(
-    () => read("hiddenDesktopNotice", "") !== installedVersion,
+    () => read("hiddenDesktopNotice", "") !== noticeId,
   );
   if (!visible) return null;
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Download FocusGrove for Android, Windows, Mac and Linux
+        Update FocusGrove for Google sign-in on Android and desktop
       </a>
       <Icon
-        title="Dismiss desktop update"
+        title="Dismiss app update"
         icon={X}
         fn={() => {
-          store("hiddenDesktopNotice", installedVersion);
+          store("hiddenDesktopNotice", noticeId);
           setVisible(false);
         }}
       />
     </aside>
   );
 }
-function DesktopUpdate() {
+function AppUpdate() {
   const [release, setRelease] = useState("");
   useEffect(() => {
+    const installed = mobile ? mobile.version() : installedVersion;
+    const platform = mobile ? "android" : "desktop";
+    let pending = false;
     async function check() {
+      if (!installed || pending || !navigator.onLine) return;
+      pending = true;
       try {
         const response = await fetch(
-          "https://focusgrove-aditox.vercel.app/desktop-release.json",
+          "https://focusgrove-aditox.vercel.app/" + platform + "-release.json",
           { cache: "no-store" },
         );
         if (!response.ok) return;
         const { version } = await response.json();
         if (
           !/^\d+\.\d+\.\d+$/.test(version) ||
-          version.localeCompare(installedVersion, "en", { numeric: true }) <=
-            0 ||
+          version.localeCompare(installed, "en", { numeric: true }) <= 0 ||
           read("dismissedRelease", "") === version
         )
           return;
@@ -182,25 +187,39 @@ function DesktopUpdate() {
           read("notifications", true) &&
           read("announcedRelease", "") !== version
         ) {
-          await invoke("notify_user", {
-            title: "FocusGrove update available",
-            body: "Open FocusGrove to download version " + version + ".",
-          });
+          if (mobile) {
+            if (!mobile.updateNotice(version)) return;
+          } else
+            await invoke("notify_user", {
+              title: "FocusGrove update available",
+              body: "Open FocusGrove to download version " + version + ".",
+            });
           store("announcedRelease", version);
         }
       } catch (error) {
-        console.warn("Could not check desktop updates", error);
+        console.warn("Could not check app updates", error);
+      } finally {
+        pending = false;
       }
     }
     check();
+    window.addEventListener("online", check);
     const interval = setInterval(check, 6 * 3600000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("online", check);
+    };
   }, []);
   return (
     release && (
-      <div className="row soft" role="status">
+      <div className="release-notice" role="status">
         FocusGrove {release} is available
-        <button onClick={() => invoke("open_downloads")}>
+        <button
+          className="link"
+          onClick={() =>
+            mobile ? mobile.downloads() : invoke("open_downloads")
+          }
+        >
           Download update
         </button>
         <Icon
@@ -901,7 +920,7 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
-      {!mobile && (desktop ? <DesktopUpdate /> : <ReleaseNotice />)}
+      {mobile || desktop ? <AppUpdate /> : <ReleaseNotice />}
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>
