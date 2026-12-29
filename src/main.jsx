@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
 import "./style.css";
+import MatrixTime from "./MatrixTime";
 import {
   Timer,
   ChartNoAxesColumn,
@@ -847,9 +848,7 @@ function Dashboard({ user, pinned, setPinned }) {
           fn={() => expand(!large)}
         />
       </div>
-      <div className="time" role="timer">
-        {countdown}
-      </div>
+      <MatrixTime value={countdown} />
       <div className="round">
         {timer.mode === "pomodoro" ? (
           <>

@@ -2,12 +2,15 @@
   font:
     15px "Manrope Variable",
     sans-serif;
-  color: #172f26;
-  background: #f6f8f3;
-  --green: #205d42;
-  --soft: #e9f3e7;
-  --muted: #65736a;
-  --line: #e0e7dc;
+  color-scheme: dark;
+  color: #f6f5f4;
+  --panel: #171719;
+  --raised: #242427;
+  background: #0d0d0f;
+  --accent: #ff6066;
+  --soft: #302023;
+  --muted: #b2b2bb;
+  --line: #303035;
 }
 * {
   box-sizing: border-box;
@@ -56,7 +59,7 @@ a.primary {
 }
 button:hover,
 a:hover {
-  color: #348457;
+  color: #ff898e;
 }
 button:active {
   transform: scale(0.97);
@@ -90,7 +93,7 @@ h2 {
   min-width: 0;
 }
 h2 svg {
-  color: var(--green);
+  color: var(--accent);
   width: 22px;
   height: 22px;
   stroke-width: 2.2;
@@ -120,7 +123,7 @@ p {
   height: 100dvh;
 }
 header {
-  background: #fff;
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 header .wrap {
@@ -129,7 +132,7 @@ header .wrap {
 .brand {
   font-size: 24px;
   letter-spacing: -1.15px;
-  color: #163f2e;
+  color: #f8f8f8;
   font-weight: 830;
   gap: 8px;
 }
@@ -145,22 +148,22 @@ nav button,
   border-radius: 12px;
   min-height: 41px;
   padding: 0 17px;
-  color: #5f6d63;
+  color: #b8b8c0;
   gap: 8px;
 }
 nav button.chosen,
 .soft {
   background: var(--soft);
-  color: var(--green);
+  color: var(--accent);
 }
 nav button:hover,
 .icon:hover,
 .soft:hover {
-  background: #dcecd9;
+  background: #38252a;
 }
 .account {
-  border: 1px solid #d6e2d7;
-  color: var(--green);
+  border: 1px solid #483033;
+  color: var(--accent);
   border-radius: 24px;
   padding: 0 20px;
 }
@@ -170,12 +173,12 @@ nav button:hover,
 .sun {
   width: 31px;
   height: 31px;
-  color: #e8a135;
-  fill: #ffcb62;
+  color: #ff6066;
+  fill: #ff6066;
   stroke-width: 1.9;
 }
 .date {
-  color: #5a675f;
+  color: #b2b2bc;
   font-size: 14px;
   font-weight: 650;
   gap: 8px;
@@ -198,7 +201,7 @@ nav button:hover,
   overflow: hidden;
 }
 .card {
-  background: white;
+  background: var(--panel);
   border: 1px solid var(--line);
   padding: 24px 26px;
 }
@@ -206,7 +209,7 @@ nav button:hover,
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  color: #52665a;
+  color: #bcbcc6;
   flex: none;
 }
 .card > .row:first-child > .icon {
@@ -216,7 +219,11 @@ nav button:hover,
   width: 17px;
 }
 .scene {
-  background: #e6ecd2 url(/valley.webp) center/100% 100% no-repeat;
+  background:
+    radial-gradient(ellipse at 50% 100%, #39141700 40%, #0f0f11 96%),
+    radial-gradient(circle, #ffffff17 0.85px, transparent 1px) 50% 50% / 9px 9px,
+    #141416;
+  border: 1px solid #393034;
   position: relative;
   text-align: center;
   min-height: 446px;
@@ -233,15 +240,15 @@ nav button:hover,
 .scene .icon {
   width: 39px;
   height: 39px;
-  background: #ffffffe0;
-  color: #254c37;
+  background: #252528;
+  color: #e6e6ea;
 }
 .scene .icon:hover {
-  background: white;
+  background: #38383c;
 }
 .modes {
   border-radius: 30px;
-  background: #ffffffa8;
+  background: #202023;
   padding: 5px;
   gap: 0;
 }
@@ -249,25 +256,47 @@ nav button:hover,
   padding: 0 22px;
   height: 36px;
   border-radius: 40px;
-  color: #4e6052;
+  color: #bcbcc5;
 }
 .modes button.on {
-  background: #fff;
-  color: #1b5338;
+  background: #39393d;
+  color: #fff;
   box-shadow: 0 2px 6px #243b211a;
 }
 .time {
-  font-size: clamp(90px, 15.7cqw, 128px);
-  font-weight: 740;
-  letter-spacing: -0.065em;
-  line-height: 1.07;
-  color: #143f2d;
-  margin: 21px 0 9px;
-  font-variant-numeric: tabular-nums;
-  padding-right: 0.06em;
+  position: relative;
+  width: min(53%, 436px);
+  margin: 40px 0 24px;
+  color: #fffaf7;
+}
+.time.hours {
+  width: 79%;
+  margin-block: 46px 30px;
+}
+.time span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.time svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 7px #ffdbdb20);
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 61%;
+  background: url("./afterglow.svg") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
 }
 .round {
-  color: #34523d;
+  color: #c4c4ce;
   font-size: 14px;
   gap: 6px;
   font-weight: 680;
@@ -279,10 +308,10 @@ nav button:hover,
   height: 9px;
   width: 9px;
   border-radius: 50%;
-  background: #97b68a75;
+  background: #434347;
 }
 .round .lit {
-  background: #29724b;
+  background: #ff555b;
 }
 .controls {
   margin-top: 28px;
@@ -295,24 +324,24 @@ nav button:hover,
 }
 .primary,
 a.primary {
-  background: var(--green);
-  color: white;
+  background: var(--accent);
+  color: #10090a;
   min-height: 46px;
   padding: 0 22px;
   border-radius: 13px;
 }
 .primary:hover,
 a.primary:hover {
-  background: #154c32;
-  color: white;
+  background: #ff7777;
+  color: #10090a;
 }
 .start {
   min-height: 54px;
   border-radius: 40px;
   min-width: 180px;
   font-size: 17px;
-  background: #195739;
-  box-shadow: 0 4px 14px #203b292b;
+  background: #ff5157;
+  box-shadow: 0 4px 14px #ff42432b;
 }
 .start svg {
   width: 18px;
@@ -324,14 +353,14 @@ a.primary:hover {
   border-radius: 0;
   justify-content: center;
   padding-bottom: 16vh;
-  background-size: cover;
+  background-color: #111113;
 }
 .large .timerbar {
   position: absolute;
   top: 0;
 }
 .large .time {
-  font-size: min(23vw, 25vh);
+  width: min(75vw, 102vh);
 }
 aside {
   display: grid;
@@ -365,12 +394,12 @@ aside .card {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #e9efe6;
+  stroke: #35353a;
   stroke-width: 9;
   transform: rotate(-90deg);
 }
 .ring .fill {
-  stroke: #459163;
+  stroke: #ff5157;
   stroke-linecap: round;
 }
 .amount {
@@ -381,7 +410,7 @@ aside .card {
 .amount span {
   font-weight: 620;
   font-size: 20px;
-  color: #778178;
+  color: #aaaab3;
 }
 .progress p {
   margin: 3px 0;
@@ -390,13 +419,13 @@ aside .card {
   font-size: 12px;
   border-radius: 22px;
   padding: 4px 11px;
-  background: #eff1ed;
-  color: #616961;
+  background: #2b2b30;
+  color: #c0c0c9;
   font-weight: 750;
 }
 .badge.ok {
-  background: #ddf7e1;
-  color: var(--green);
+  background: #371e22;
+  color: var(--accent);
 }
 .wide {
   width: 100%;
@@ -410,7 +439,7 @@ aside .card {
   width: 16px;
 }
 .link {
-  color: var(--green);
+  color: var(--accent);
   font-size: 13px;
   gap: 6px;
 }
@@ -426,14 +455,14 @@ aside .card {
 }
 .summary strong {
   font-size: 24px;
-  color: #1a3025;
+  color: #fafafa;
   letter-spacing: -1px;
 }
 .summary i {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #a7b5a7;
+  background: #68686e;
   margin: 0 4px;
 }
 .bars {
@@ -446,7 +475,7 @@ aside .card {
   justify-items: center;
   gap: 9px;
   flex: 1;
-  color: #6b776d;
+  color: #adadb6;
   font-size: 13px;
   font-weight: 610;
 }
@@ -454,13 +483,13 @@ aside .card {
   width: min(80%, 55px);
   height: 104px;
   border-radius: 10px;
-  background: #eff3ec;
+  background: #28282c;
   position: relative;
   display: flex;
   align-items: end;
 }
 .track div {
-  background: #549264;
+  background: #db5159;
   width: 100%;
   border-radius: inherit;
   min-height: 0;
@@ -471,22 +500,22 @@ aside .card {
   transform: translateX(-50%);
   top: 5px;
   font-weight: 800;
-  color: #203927;
-  background: #ffffffcd;
+  color: #ffffff;
+  background: #121216da;
   border-radius: 6px;
   white-space: nowrap;
   padding: 1px 4px;
 }
 .bars .today {
-  color: var(--green);
+  color: var(--accent);
   font-weight: 850;
 }
 .today .track {
-  background: #dcecd4;
+  background: #401f25;
 }
 .today .track div {
   min-height: 5px;
-  background: var(--green);
+  background: var(--accent);
 }
 .groupempty {
   text-align: center;
@@ -529,10 +558,10 @@ aside .card {
 }
 .rank b {
   min-width: 32px;
-  color: var(--green);
+  color: var(--accent);
 }
 .rank:first-of-type b {
-  color: #bd8225;
+  color: #ff8589;
 }
 .group-actions {
   margin-top: 16px;
@@ -555,7 +584,7 @@ aside .card {
 }
 .messages article {
   padding: 10px 14px;
-  background: #f2f6f0;
+  background: #232326;
   border-radius: 12px;
   margin-bottom: 10px;
   font-size: 14px;
@@ -563,7 +592,7 @@ aside .card {
 }
 .messages .row {
   margin-bottom: 5px;
-  color: var(--green);
+  color: var(--accent);
 }
 .messages .icon {
   height: 26px;
@@ -575,6 +604,7 @@ aside .card {
   margin-top: 18px;
 }
 dialog {
+  background: var(--panel);
   padding: 0;
   border: none;
   border-radius: 22px;
@@ -583,10 +613,11 @@ dialog {
   box-shadow: 0 20px 80px #0a331233;
 }
 dialog::backdrop {
-  background: #10281969;
+  background: #00000099;
   backdrop-filter: blur(4px);
 }
 .dialog {
+  background: var(--panel);
   padding: 26px;
 }
 .dialog h2 {
@@ -617,7 +648,7 @@ dialog::backdrop {
   font-size: 13px;
 }
 .duration-fields input {
-  color: #172f26;
+  color: #fafafa;
 }
 label {
   display: block;
@@ -629,9 +660,9 @@ input,
 select {
   display: block;
   width: 100%;
-  border: 1px solid #d3dfd3;
+  border: 1px solid #46464e;
   border-radius: 10px;
-  background: white;
+  background: #101012;
   padding: 11px;
   font-weight: 530;
 }
@@ -639,11 +670,11 @@ label input {
   margin-top: 7px;
 }
 :focus-visible {
-  outline: 3px solid #92c193;
+  outline: 3px solid #ff868a;
   outline-offset: 2px;
 }
 [role="alert"] {
-  color: #9b3d2a;
+  color: #ff9699;
 }
 .toast {
   position: fixed;
@@ -651,7 +682,7 @@ label input {
   bottom: 95px;
   left: 50%;
   transform: translateX(-50%);
-  background: #153f2e;
+  background: #342a2c;
   color: #fff;
   border-radius: 14px;
   padding: 14px 20px;
@@ -692,7 +723,7 @@ label input {
     width: 100%;
     justify-content: space-evenly;
     z-index: 4;
-    background: white;
+    background: var(--panel);
     padding: 9px 2px max(10px, env(safe-area-inset-bottom));
     box-shadow: 0 -1px 8px #23331a0d;
     border-top: 1px solid var(--line);
@@ -762,8 +793,6 @@ label input {
   }
   .scene {
     min-height: 358px;
-    background-size: auto 100%;
-    background-position: 57% center;
   }
   .timerbar {
     padding: 17px 14px 0;
@@ -782,8 +811,8 @@ label input {
     height: 32px;
   }
   .time {
-    font-size: 22cqw;
-    margin: 21px 0 8px;
+    width: 75%;
+    margin: 40px 0 24px;
   }
   .controls {
     margin-top: 24px;
@@ -850,7 +879,7 @@ label input {
 }
 details {
   font-size: 14px;
-  color: var(--green);
+  color: var(--accent);
   margin-top: 12px;
 }
 summary {
@@ -872,7 +901,7 @@ summary {
 .get-app {
   display: grid;
   place-items: center;
-  color: var(--green);
+  color: var(--accent);
 }
 .account span {
   overflow: hidden;
@@ -908,7 +937,7 @@ summary {
   gap: 12px;
   padding: 6px 4%;
   background: var(--soft);
-  color: var(--green);
+  color: var(--accent);
   font-size: 14px;
   font-weight: 700;
 }
@@ -962,11 +991,11 @@ summary {
 }
 .session-track i:first-child,
 .session-key span:first-child::before {
-  background: var(--green);
+  background: var(--accent);
 }
 .session-track i:last-child,
 .session-key span:last-child::before {
-  background: #d39926;
+  background: #d3d3da;
 }
 
 .app-blocking {
@@ -1016,7 +1045,7 @@ summary {
 .app-list input {
   width: 22px;
   height: 22px;
-  accent-color: var(--green);
+  accent-color: var(--accent);
   margin: 0;
 }
 
@@ -1054,5 +1083,66 @@ summary {
   margin: 0;
 }
 .verify-email .soft {
-  background: white;
+  background: var(--panel);
+}
+
+.brand img,
+.loading img {
+  filter: brightness(0) saturate(100%) invert(45%) sepia(92%) saturate(3225%)
+    hue-rotate(329deg) brightness(110%);
+}
+.groupempty img {
+  filter: grayscale(1) brightness(1.35);
+}
+.release-notice {
+  background: #201619;
+  color: #ff9294;
+  font-size: 13px;
+}
+.release-notice a {
+  color: inherit;
+  text-decoration: none;
+}
+.release-notice a:hover {
+  text-decoration: underline;
+}
+.account,
+.soft {
+  color: #ff8589;
+}
+nav button.chosen {
+  color: #ff777c;
+}
+.modes,
+.scene .icon {
+  border: 1px solid #ffffff12;
+}
+.ring svg circle:first-child {
+  stroke-dasharray: 2.5 2.108;
+}
+.track {
+  background-image: radial-gradient(#ffffff1c 1px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+.track div {
+  mask-image: repeating-linear-gradient(0deg, black 0 5px, transparent 5px 7px);
+}
+@media (max-width: 650px) {
+  .time.hours {
+    width: 91%;
+    margin-block: 48px 36px;
+  }
+  .scene::before {
+    height: 48%;
+  }
+}
+@media (forced-colors: active) {
+  .time svg {
+    display: none;
+  }
+  .time span {
+    position: static;
+    clip-path: none;
+    font-size: 14cqw;
+  }
 }
