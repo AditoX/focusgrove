@@ -1018,3 +1018,40 @@ summary {
   accent-color: var(--green);
   margin: 0;
 }
+
+.dialog .google-login {
+  background: white;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  border-radius: 12px;
+  margin-top: 14px;
+  min-height: 46px;
+}
+.google-login:hover {
+  background: #f6f8f3;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  margin: 16px 0 0;
+}
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.verify-email {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px;
+}
+.verify-email p {
+  margin: 0;
+}
+.verify-email .soft {
+  background: white;
+}

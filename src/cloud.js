@@ -1,6 +1,12 @@
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  linkWithPopup,
+  sendEmailVerification,
+  reload,
+  getIdToken,
   initializeAuth,
   indexedDBLocalPersistence,
   browserLocalPersistence,
@@ -44,6 +50,31 @@ const db = initializeFirestore(app, {
 });
 export const observe = (fn) => onAuthStateChanged(auth, fn);
 export const logout = () => signOut(auth);
+// OAuth popups need a browser. Never launch Google inside an embedded WebView.
+export const googleAvailable = !["android", "desktop"].includes(
+  import.meta.env.MODE,
+);
+export async function googleLogin(existingUser) {
+  if (!googleAvailable)
+    throw Error("Open FocusGrove in a browser to use Google.");
+  const provider = new GoogleAuthProvider();
+  if (existingUser) {
+    if (auth.currentUser?.uid !== existingUser.uid)
+      throw Error("Please log in again.");
+    provider.setCustomParameters({ login_hint: existingUser.email });
+    await linkWithPopup(existingUser, provider);
+    await refreshVerification(existingUser);
+  } else {
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
+  }
+}
+export const sendVerification = (user) => sendEmailVerification(user);
+export async function refreshVerification(user) {
+  await reload(user);
+  await getIdToken(user, true);
+  return user.emailVerified;
+}
 export async function login(mode, email, password, name) {
   if (mode === "reset") return sendPasswordResetEmail(auth, email);
   if (mode === "login")

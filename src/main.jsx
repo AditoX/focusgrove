@@ -215,6 +215,37 @@ function DesktopUpdate() {
     )
   );
 }
+function GoogleButton({ link, busy, onClick }) {
+  return (
+    <button
+      type="button"
+      className="google-login wide"
+      disabled={busy}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" stroke="none">
+        <path
+          fill="#4285F4"
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36z"
+        />
+      </svg>
+      {link ? "Link Google account" : "Continue with Google"}
+    </button>
+  );
+}
+
 function App() {
   const [pinned, setPinned] = useState(false);
   const [user, setUser] = useState(undefined);
@@ -264,7 +295,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const today = dayOf(now),
     week = weekOf(today),
     goal = profile.goal || 120,
-    name = profile.name || user?.displayName || "Student";
+    name = profile.name || user?.displayName?.slice(0, 32) || "Student";
   const room = rooms.find((g) => g.id === selected) || rooms[0];
   const live = entries(timer, now),
     all = sessions.concat(live),
@@ -584,8 +615,65 @@ function Dashboard({ user, pinned, setPinned }) {
     shield: "Focus shield",
     apps: "Choose apps",
   };
+  const [verificationSent, markSent] = useState(false);
+  const googleLinked = user?.providerData?.some(
+    (p) => p.providerId === "google.com",
+  );
+  async function accountAction(action) {
+    lock(true);
+    err("");
+    try {
+      if (action === "send") {
+        await cloud.sendVerification(user);
+        markSent(true);
+      } else if (action === "check") {
+        if (!(await cloud.refreshVerification(user)))
+          throw Error("Open the link in your email first, then check again.");
+        markSent(false);
+      } else {
+        await cloud.googleLogin(user);
+        if (user) say("Google linked to your account.");
+        open("");
+      }
+    } catch (e) {
+      if (
+        !["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(
+          e.code,
+        )
+      ) {
+        err(
+          {
+            "auth/popup-blocked": "Allow pop-ups for FocusGrove and try again.",
+            "auth/account-exists-with-different-credential":
+              "Log in with your original method, then link Google in Your account.",
+            "auth/credential-already-in-use":
+              "That Google account belongs to another profile. Your accounts have not been merged.",
+            "auth/email-already-in-use":
+              "That email already belongs to another profile.",
+            "auth/requires-recent-login":
+              "Log out and sign in again before linking Google.",
+            "auth/too-many-requests": "Please wait before trying again.",
+            "auth/network-request-failed":
+              "Check your connection and try again.",
+            "auth/unauthorized-domain":
+              "Open focusgrove-aditox.vercel.app to use Google.",
+          }[e.code] ||
+            (e.code
+              ? "Could not complete this request. Please try again."
+              : e.message),
+        );
+      }
+    } finally {
+      lock(false);
+    }
+  }
+  const needsVerification =
+    user &&
+    !user.emailVerified &&
+    ["account", "join", "create"].includes(modal);
   async function submit(e) {
     e.preventDefault();
+    if (busy || (needsVerification && modal !== "account")) return;
     const f = Object.fromEntries(new FormData(e.currentTarget));
     lock(true);
     err("");
@@ -1213,8 +1301,19 @@ function Dashboard({ user, pinned, setPinned }) {
                   <p>
                     {modal === "reset"
                       ? "Enter your account email."
-                      : "Save your focus time and study with friends."}
+                      : modal === "login" && cloud.googleAvailable
+                        ? "Already use a password? Log in with it first, then link Google in Your account."
+                        : "Save your focus time and study with friends."}
                   </p>
+                  {modal !== "reset" && cloud.googleAvailable && (
+                    <>
+                      <GoogleButton
+                        busy={busy}
+                        onClick={() => accountAction("google")}
+                      />
+                      <p className="login-divider">or use email</p>
+                    </>
+                  )}
                   {modal === "signup" && (
                     <label>
                       Display name
@@ -1256,6 +1355,24 @@ function Dashboard({ user, pinned, setPinned }) {
               {modal === "account" && (
                 <>
                   <p>{user.email}</p>
+                  {googleLinked ? (
+                    <p>Google account linked</p>
+                  ) : (
+                    cloud.googleAvailable &&
+                    user.emailVerified && (
+                      <>
+                        <GoogleButton
+                          link
+                          busy={busy}
+                          onClick={() => accountAction("google")}
+                        />
+                        <p>
+                          Choose your Google account to keep using this profile
+                          and its study history.
+                        </p>
+                      </>
+                    )
+                  )}
                   <label>
                     Display name
                     <input
@@ -1273,7 +1390,42 @@ function Dashboard({ user, pinned, setPinned }) {
                   chat.
                 </p>
               )}
-              {["create", "join"].includes(modal) && (
+              {needsVerification && (
+                <div className="verify-email">
+                  <p>
+                    Verify {user.email} to create or join groups
+                    {cloud.googleAvailable && !googleLinked
+                      ? " or link Google"
+                      : ""}
+                    . Your saved sessions and current groups stay available.
+                  </p>
+                  <button
+                    className="soft wide"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => accountAction("send")}
+                  >
+                    {verificationSent
+                      ? "Resend verification email"
+                      : "Send verification email"}
+                  </button>
+                  {verificationSent && (
+                    <p role="status">
+                      Check your inbox and spam folder for the verification
+                      link.
+                    </p>
+                  )}
+                  <button
+                    className="link"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => accountAction("check")}
+                  >
+                    I’ve verified my email
+                  </button>
+                </div>
+              )}
+              {!needsVerification && ["create", "join"].includes(modal) && (
                 <>
                   <p>
                     Your group sees your display name, daily and weekly focus
@@ -1292,9 +1444,11 @@ function Dashboard({ user, pinned, setPinned }) {
                 </>
               )}
               {error && <p role="alert">{error}</p>}
-              <button className="primary wide" disabled={busy}>
-                {busy ? "Please wait…" : actionNames[modal]}
-              </button>
+              {(!needsVerification || modal === "account") && (
+                <button className="primary wide" disabled={busy}>
+                  {busy ? "Please wait…" : actionNames[modal]}
+                </button>
+              )}
             </form>
           )}
           {modal === "login" && (
