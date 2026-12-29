@@ -1130,7 +1130,7 @@ function Dashboard({ user, pinned, setPinned }) {
         ) : page === 1 ? (
           <>
             <Week {...{ all, today, week, goal }} />
-            <SessionGraph sessions={sessions} today={today} />
+            <StudyCalendar sessions={all} today={today} goal={goal} />
           </>
         ) : !room ? (
           <section className="card empty">
@@ -1618,10 +1618,16 @@ function Progress({ value, goal }) {
     </div>
   );
 }
-function SessionGraph({ sessions, today }) {
-  const [offset, setOffset] = useState(0);
-  const start = today - 6 + offset * 7;
-  const days = Array.from({ length: 7 }, (_, i) => ({
+function StudyCalendar({ sessions, today, goal }) {
+  const [selected, select] = useState(null);
+  const current = selected ?? today;
+  // Noon stays on the same calendar date in IST and UTC.
+  const anchor = new Date(START + current * DAY + DAY / 2);
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const start = dayOf(Date.UTC(year, month, 1));
+  const next = dayOf(Date.UTC(year, month + 1, 1));
+  const days = Array.from({ length: next - start }, (_, i) => ({
     day: start + i,
     focus: 0,
     pomodoro: 0,
@@ -1632,69 +1638,77 @@ function SessionGraph({ sessions, today }) {
       bucket[session.mode === "focus" ? "focus" : "pomodoro"] +=
         session.seconds;
   }
-  const peak = Math.max(1, ...days.map((d) => d.focus + d.pomodoro));
+  const detail = days[current - start];
+  const met = days.filter((d) => d.focus + d.pomodoro >= goal * 60).length;
+  const title = date(start, { month: "long", year: "numeric" });
   return (
-    <section className="card session-graph">
+    <section className="card study-calendar" aria-label="Study calendar">
       <div className="row">
         <h2>
-          <ChartNoAxesColumn />
-          Study time by timer
+          <CalendarDays />
+          {title}
         </h2>
         <div className="row">
+          {current !== today && (
+            <button className="link" onClick={() => select(null)}>
+              Today
+            </button>
+          )}
           <Icon
-            title="Previous seven days"
+            title="Previous month"
             icon={ChevronLeft}
-            fn={() => setOffset(offset - 1)}
+            fn={() => select(start - 1)}
           />
-          <span>
-            {date(start)} – {date(start + 6)}
-          </span>
           <button
             className="icon"
-            aria-label="Next seven days"
-            disabled={!offset}
-            onClick={() => setOffset(offset + 1)}
+            aria-label="Next month"
+            disabled={next > today}
+            onClick={() => select(next)}
           >
             <ChevronRight />
           </button>
         </div>
       </div>
-      <div className="session-key">
-        <span>Focus timer</span>
-        <span>Pomodoro</span>
+      <div className="summary">
+        <strong>{duration(total(sessions, start, days.length))}</strong> total
+        focus <i /> {met} {met === 1 ? "day" : "days"} on target
       </div>
-      {days.map(({ day, focus, pomodoro }) => (
-        <div
-          className="session-day"
-          key={day}
-          title={
-            date(day) +
-            " · Focus timer " +
-            duration(focus) +
-            " · Pomodoro " +
-            duration(pomodoro)
-          }
-        >
-          <span>{date(day)}</span>
-          <div
-            className="session-track"
-            role="img"
-            aria-label={
-              "Focus timer " +
-              duration(focus) +
-              ", Pomodoro " +
-              duration(pomodoro)
-            }
-          >
-            <i style={{ width: (focus / peak) * 100 + "%" }} />
-            <i style={{ width: (pomodoro / peak) * 100 + "%" }} />
-          </div>
-          <strong>{duration(focus + pomodoro)}</strong>
-        </div>
-      ))}
-      {!days.some((d) => d.focus + d.pomodoro) && (
-        <p>No saved sessions in these seven days.</p>
-      )}
+      <div className="month-grid">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+        {days.map(({ day, focus, pomodoro }, i) => {
+          const seconds = focus + pomodoro;
+          return (
+            <button
+              key={day}
+              style={
+                i === 0
+                  ? { gridColumnStart: start - weekOf(start) + 1 }
+                  : undefined
+              }
+              disabled={day > today}
+              aria-current={day === today ? "date" : undefined}
+              aria-pressed={day === current}
+              aria-label={date(day) + ", " + duration(seconds)}
+              data-goal={seconds >= goal * 60}
+              onClick={() => select(day === today ? null : day)}
+            >
+              {i + 1}
+              {seconds > 0 && <strong>{duration(seconds)}</strong>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="day-detail" aria-live="polite">
+        <b>{date(current)}</b>
+        <span>
+          Focus timer <strong>{duration(detail.focus)}</strong>
+        </span>
+        <span>
+          Pomodoro <strong>{duration(detail.pomodoro)}</strong>
+        </span>
+      </div>
     </section>
   );
 }

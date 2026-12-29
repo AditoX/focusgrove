@@ -1022,55 +1022,104 @@ summary {
     gap: 8px;
   }
 }
-.session-graph {
-  margin-top: 20px;
+.study-calendar {
+  margin: 20px 0 36px;
 }
-.session-graph > .row {
+.study-calendar > .row {
   flex-wrap: wrap;
 }
-.session-key {
-  display: flex;
-  gap: 18px;
-  font-size: 13px;
-  margin: 20px 0 12px;
-}
-.session-key span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.session-key span::before {
-  content: "";
-  height: 10px;
-  width: 10px;
-  border-radius: 3px;
-}
-.session-day {
+.month-grid {
   display: grid;
-  grid-template-columns: 55px 1fr 66px;
-  gap: 12px;
-  align-items: center;
-  margin: 12px 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.month-grid > span {
+  padding-bottom: 4px;
+}
+.month-grid button {
+  background: #ffffff06;
+  border: 1px solid #ffffff0d;
+  border-radius: 12px;
+  height: 68px;
+  flex-direction: column;
+  gap: 4px;
+  color: #dddde4;
+}
+.month-grid button:disabled {
+  background: transparent;
+  opacity: 0.42;
+}
+.month-grid button:has(strong) {
+  background: #43241b;
+}
+.month-grid strong {
+  color: #ffa17c;
   font-size: 13px;
 }
-.session-day strong {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.month-grid button[data-goal="true"] {
+  background: linear-gradient(145deg, #ff813e, #ff450d);
+  color: black;
 }
-.session-track {
+.month-grid [data-goal="true"] strong {
+  color: inherit;
+}
+.month-grid button[aria-current] {
+  border-color: var(--accent);
+}
+.month-grid button[aria-pressed="true"],
+.month-grid button:enabled:hover {
+  box-shadow: inset 0 0 0 2px #ff7548;
+}
+.day-detail {
   display: flex;
-  height: 15px;
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--soft);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
 }
-.session-track i:first-child,
-.session-key span:first-child::before {
-  background: var(--accent);
+.day-detail span {
+  color: var(--muted);
 }
-.session-track i:last-child,
-.session-key span:last-child::before {
-  background: #d3d3da;
+.day-detail strong {
+  color: white;
+  margin-left: 4px;
+}
+@media (max-width: 650px) {
+  .card.study-calendar {
+    padding-inline: 12px;
+  }
+  .study-calendar h2 {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .study-calendar .row {
+    gap: 3px;
+  }
+  .month-grid {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .month-grid button {
+    height: 62px;
+    gap: 2px;
+    font-size: 12px;
+    border-radius: 8px;
+    white-space: normal;
+  }
+  .month-grid strong {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .day-detail {
+    font-size: 12px;
+    gap: 6px 12px;
+  }
 }
 
 .app-blocking {
