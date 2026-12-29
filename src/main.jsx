@@ -353,10 +353,10 @@ function Dashboard({ user, pinned, setPinned }) {
       const seconds = baseline + Math.max(0, Math.floor((end - start) / 1000));
       return { ...m, seconds: Math.min(86400, seconds) };
     })
-    .sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
+    .sort(compareRanks);
   const ranked = members
     .map((m) => ({ ...m, seconds: m.week === week ? m.seconds : 0 }))
-    .sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
+    .sort(compareRanks);
   const left = timer.left - elapsed(timer, now),
     running = !!timer.started,
     active = timer.left < timer.length || running;
@@ -1785,9 +1785,16 @@ function Empty({ mini, action }) {
     </div>
   );
 }
+function compareRanks(a, b) {
+  return (
+    b.seconds - a.seconds ||
+    a.name.localeCompare(b.name, "en") ||
+    a.id.localeCompare(b.id, "en")
+  );
+}
 function Ranks({ rows, uid, daily }) {
-  return rows.map((m) => {
-    const rank = rows.findIndex((r) => r.seconds === m.seconds) + 1;
+  return rows.map((m, index) => {
+    const rank = index + 1;
     const self = uid === m.id;
     return (
       <div className="rank line" data-rank={rank} key={m.id}>
