@@ -41,7 +41,12 @@ try {
   const links = await page
     .locator("a[download]")
     .evaluateAll((links) => links.map((link) => link.href));
-  assert.equal(links.length, 6);
+  assert.deepEqual(links.map((link) => link.split(".").pop()).sort(), [
+    "apk",
+    "dmg",
+    "exe",
+  ]);
+  assert.equal(await page.getByText(/linux/i).count(), 0);
   const checksumURL = await page
     .getByText("SHA-256 checksums")
     .evaluate((a) => a.href);

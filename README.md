@@ -14,7 +14,7 @@ FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The da
 
 ## Desktop downloads
 
-[Download FocusGrove](https://focusgrove-aditox.vercel.app/download/) for Windows x64, macOS on Intel or Apple silicon, or Linux x86-64. On Linux, install GTK 3 and WebKitGTK 4.1. Use the DEB or RPM with the distribution package manager or extract the tarball and run `./focusgrove`. Windows installers are unsigned. The Mac app is ad hoc signed and has no Apple notarization. Use the web version if the operating system blocks installation.
+[Download FocusGrove](https://focusgrove-aditox.vercel.app/download/) for Android, Windows x64 or macOS on Intel or Apple silicon. Windows installers are unsigned. The Mac app is ad hoc signed and has no Apple notarization. Use the web version if the operating system blocks installation.
 
 The Tauri app bundles the interface, timer and artwork. Use the pin in the header to keep the window on top. The app requests attention when a timer completes in the background. Your active countdown, guest sessions and timer settings stay on that device. Sign in with the same email to sync saved sessions, your profile, daily target and study groups. Internet access is required for authentication and live updates.
 
@@ -42,6 +42,6 @@ Use Rust stable, Node.js and the [Tauri prerequisites](https://v2.tauri.app/star
 
 1. Keep versions aligned in package.json, src-tauri/Cargo.toml, src-tauri/tauri.conf.json and download/index.html, including release links. Refresh lockfiles.
 2. Run **Desktop installers** in GitHub Actions. Select all platforms or a runner to rebuild one. On macOS the workflow checks the two architectures, signature and startup before verifying the DMG. Run **Test Windows installer** with the Windows build run ID to test installation and launch.
-3. Run `gh run download RUN_ID --dir /tmp/fg-packages` with a fresh destination. For separate runs, use `-n FocusGrove-macOS --dir /tmp/fg-packages/FocusGrove-macOS` or the equivalent Windows or Linux artifact name.
-4. On Linux run `scripts/package-downloads.sh /tmp/fg-packages` to assemble public/releases, the Linux archive and checksums. Review the release files before publishing. The public website serves these files without requiring a GitHub account.
+3. Run `gh run download RUN_ID --dir /tmp/fg-packages` with a fresh destination. For separate runs, use `-n FocusGrove-macOS --dir /tmp/fg-packages/FocusGrove-macOS` or the equivalent Windows artifact name.
+4. On Linux run `scripts/package-downloads.sh /tmp/fg-packages` to assemble the Windows and macOS downloads and checksums. Review the release files before publishing. The public website serves these files without requiring a GitHub account.
 5. Run `npm test`, `npm run build`, then `npx vite preview --port 4217`. In another terminal, run `node tests/download.mjs` to check responsive layouts, offline restart and all five hashes. Use the URL environment variable to repeat on production.
