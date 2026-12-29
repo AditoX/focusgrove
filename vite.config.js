@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) =>
           {
             name: "bundle-app-artwork",
             writeBundle({ dir }) {
-              for (const name of ["valley.webp", "grove.svg", "camp.svg"])
+              for (const name of ["grove.svg", "grove-red.svg", "camp.svg"])
                 copyFileSync("public/" + name, dir + "/" + name);
             },
           },

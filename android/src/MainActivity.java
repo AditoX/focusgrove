@@ -25,7 +25,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(246,248,243));
+        web.setBackgroundColor(Color.BLACK);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -36,10 +36,9 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "FocusGroveAndroid");
         setContentView(web);
         Window window = getWindow();
-        window.setStatusBarColor(Color.rgb(246,248,243));
-        window.setNavigationBarColor(Color.WHITE);
-        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
-            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        window.setStatusBarColor(Color.BLACK);
+        window.setNavigationBarColor(Color.BLACK);
+        window.getDecorView().setBackgroundColor(Color.BLACK);
         if (Build.VERSION.SDK_INT >= 35) {
             View root = findViewById(android.R.id.content);
             root.setOnApplyWindowInsetsListener((v, insets) -> {

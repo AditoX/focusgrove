@@ -140,7 +140,7 @@ function Modal({ title, close, children }) {
   );
 }
 function ReleaseNotice() {
-  const noticeId = "google-login-" + installedVersion;
+  const noticeId = "apps-" + installedVersion;
   const [visible, setVisible] = useState(
     () => read("hiddenDesktopNotice", "") !== noticeId,
   );
@@ -148,7 +148,7 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Update FocusGrove for Google sign-in on Android and desktop
+        Update FocusGrove for the study calendar and group chat on Android, Windows and Mac
       </a>
       <Icon
         title="Dismiss app update"

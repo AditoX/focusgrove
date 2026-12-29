@@ -12,7 +12,7 @@ export function webShell() {
         "/app/",
         "/grove.svg",
         "/camp.svg",
-        "/valley.webp",
+        "/grove-red.svg",
         "/icon-192.png",
         "/icon-512.png",
         "/manifest.webmanifest",
