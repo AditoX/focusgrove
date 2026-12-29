@@ -3,6 +3,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithCredential,
   linkWithPopup,
   sendEmailVerification,
   reload,
@@ -50,13 +51,24 @@ const db = initializeFirestore(app, {
 });
 export const observe = (fn) => onAuthStateChanged(auth, fn);
 export const logout = () => signOut(auth);
-// OAuth popups need a browser. Never launch Google inside an embedded WebView.
-export const googleAvailable = !["android", "desktop"].includes(
+export const nativeLogin = ["android", "desktop"].includes(
   import.meta.env.MODE,
 );
 export async function googleLogin(existingUser) {
-  if (!googleAvailable)
-    throw Error("Open FocusGrove in a browser to use Google.");
+  if (nativeLogin) {
+    const bridge = await import("./native-login");
+    if (existingUser) {
+      await bridge.openAccount();
+      return false;
+    }
+    const tokens = await bridge.googleTokens();
+    if (!tokens || auth.currentUser) return false;
+    await signInWithCredential(
+      auth,
+      GoogleAuthProvider.credential(tokens.idToken, tokens.accessToken),
+    );
+    return true;
+  }
   const provider = new GoogleAuthProvider();
   if (existingUser) {
     if (auth.currentUser?.uid !== existingUser.uid)
@@ -68,6 +80,7 @@ export async function googleLogin(existingUser) {
     provider.setCustomParameters({ prompt: "select_account" });
     await signInWithPopup(auth, provider);
   }
+  return true;
 }
 export const sendVerification = (user) => sendEmailVerification(user);
 export async function refreshVerification(user) {

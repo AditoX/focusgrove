@@ -629,13 +629,26 @@ function Dashboard({ user, pinned, setPinned }) {
     0,
     Math.min(90, Math.ceil((verificationSent + 90000 - now) / 1000)),
   );
-  const verifyWithGoogle =
-    cloud.googleAvailable &&
-    /@(gmail|googlemail)\.com$/i.test(user?.email || "");
+  const verifyWithGoogle = /@(gmail|googlemail)\.com$/i.test(user?.email || "");
   useEffect(() => {
     if (uid && location.hash === "#verify-email")
       history.replaceState(null, "", location.pathname + location.search);
   }, [uid]);
+  useEffect(() => {
+    if (
+      !cloud.nativeLogin ||
+      !user ||
+      !["account", "create", "join"].includes(modal)
+    )
+      return;
+    const sync = () => cloud.refreshVerification(user).catch(() => {});
+    window.addEventListener("focus", sync);
+    window.addEventListener("grovechange", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("grovechange", sync);
+    };
+  }, [user, modal]);
   const googleLinked = user?.providerData?.some(
     (p) => p.providerId === "google.com",
   );
@@ -656,7 +669,7 @@ function Dashboard({ user, pinned, setPinned }) {
           throw Error("Open the link in your email first, then check again.");
         markSent(store(verificationKey, 0));
       } else {
-        await cloud.googleLogin(user);
+        if (!(await cloud.googleLogin(user))) return;
         if (user && action === "verifyGoogle") {
           if (!user.emailVerified)
             throw Error(
@@ -1174,7 +1187,17 @@ function Dashboard({ user, pinned, setPinned }) {
         )}
       </main>
       {modal && (
-        <Modal title={modals[modal]} close={() => open("")} key={modal}>
+        <Modal
+          title={modals[modal]}
+          close={() => {
+            if (cloud.nativeLogin && busy) {
+              import("./native-login").then((m) => m.cancelLogin());
+              lock(false);
+            }
+            open("");
+          }}
+          key={modal}
+        >
           {modal === "stop" ? (
             <>
               <p>Save your focused time or discard this session.</p>
@@ -1339,16 +1362,23 @@ function Dashboard({ user, pinned, setPinned }) {
                   <p>
                     {modal === "reset"
                       ? "Enter your account email."
-                      : modal === "login" && cloud.googleAvailable
+                      : modal === "login"
                         ? "Already use a password? Log in with it first, then link Google in Your account."
                         : "Save your focus time and study with friends."}
                   </p>
-                  {modal !== "reset" && cloud.googleAvailable && (
+                  {modal !== "reset" && (
                     <>
                       <GoogleButton
                         busy={busy}
                         onClick={() => accountAction("google")}
                       />
+                      {cloud.nativeLogin && (
+                        <p role="status">
+                          {busy
+                            ? "Finish signing in in your browser, then return to FocusGrove."
+                            : "Google sign-in opens your device’s browser."}
+                        </p>
+                      )}
                       <p className="login-divider">or use email</p>
                     </>
                   )}
@@ -1396,7 +1426,6 @@ function Dashboard({ user, pinned, setPinned }) {
                   {googleLinked ? (
                     <p>Google account linked</p>
                   ) : (
-                    cloud.googleAvailable &&
                     user.emailVerified && (
                       <>
                         <GoogleButton
@@ -1405,8 +1434,9 @@ function Dashboard({ user, pinned, setPinned }) {
                           onClick={() => accountAction("google")}
                         />
                         <p>
-                          Choose your Google account to keep using this profile
-                          and its study history.
+                          {cloud.nativeLogin
+                            ? "Sign in to the same profile on the website and link Google there. Then return to this app."
+                            : "Choose your Google account to keep using this profile and its study history."}
                         </p>
                       </>
                     )
@@ -1442,8 +1472,14 @@ function Dashboard({ user, pinned, setPinned }) {
                         onClick={() => accountAction("verifyGoogle")}
                       />
                       <p>
-                        Choose {user.email} in Google to verify without waiting
-                        for email.
+                        {cloud.nativeLogin ? (
+                          "Sign in with your password on the website, verify with Google there, then return and tap I’ve verified my email."
+                        ) : (
+                          <>
+                            Choose {user.email} in Google to verify without
+                            waiting for email.
+                          </>
+                        )}
                       </p>
                     </>
                   )}

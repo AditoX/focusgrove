@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod login;
 #[tauri::command]
 fn open_browser() -> Result<(), String> {
     open::that("https://focusgrove-aditox.vercel.app/").map_err(|err| err.to_string())
@@ -40,6 +41,8 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             open_browser,
+            login::account_browser,
+            login::google_browser,
             open_downloads,
             pin_timer,
             timer_done,
