@@ -1806,10 +1806,25 @@ function Chat({ messages, members, uid, room, fail }) {
   const [sending, setSending] = useState(false);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
-    if (!seconds) return;
-    const timeout = setTimeout(() => setSeconds(seconds - 1), 1000);
-    return () => clearTimeout(timeout);
-  }, [seconds]);
+    let timer;
+    const unsubscribe = cloud.watchCooldown(
+      uid,
+      (until) => {
+        clearTimeout(timer);
+        function tick() {
+          const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+          setSeconds(Math.min(left, 30));
+          if (left) timer = setTimeout(tick, 1000);
+        }
+        tick();
+      },
+      () => setNotice("Could not sync the cooldown."),
+    );
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [uid]);
   const list = useRef();
   useEffect(() => {
     list.current.scrollTop = list.current.scrollHeight;
@@ -1859,15 +1874,12 @@ function Chat({ messages, members, uid, room, fail }) {
           if (!text || sending || seconds) return;
           setSending(true);
           try {
-            const result = await cloud.post(uid, room.id, text);
+            setNotice("");
+            await cloud.post(uid, room.id, text);
             input.value = "";
-            setNotice(result);
-            setSeconds(30);
-          } catch (error) {
+          } catch {
             setNotice(
-              error.message.startsWith("Wait ")
-                ? error.message
-                : "Could not submit. Please try again.",
+              "Could not send. Check your connection and wait 30 seconds between messages.",
             );
           } finally {
             setSending(false);

@@ -46,8 +46,6 @@ Use Rust stable, Node.js and the [Tauri prerequisites](https://v2.tauri.app/star
 4. On Linux run `scripts/package-downloads.sh /tmp/fg-packages` to assemble the Windows and macOS downloads and checksums. Review the release files before publishing. The public website serves these files without requiring a GitHub account.
 5. Run `npm test`, `npm run build`, then `npx vite preview --port 4217`. In another terminal, run `node tests/download.mjs` to check responsive layouts, offline restart and all five hashes. Use the URL environment variable to repeat on production.
 
-### Group chat moderation
+### Group chat cooldown
 
-Clients atomically reserve a 30-second account-wide cooldown and enqueue a private Firestore document. The Vercel endpoint checks the caller's Firebase token and claims that document once. Set NVIDIA_API_KEY and CHAT_WORKER_ACCOUNT as production secrets. The latter contains the email and password of the restricted worker identity named in firestore.rules.
-
-Only messages composed of recognized study vocabulary pass the local privacy screen. Other languages, names and unknown words require manual review. Unavailable moderation also leaves the message private. Administrators can review chatReview in Firebase Console, discard entries, or manually publish an approved message with its original uid, text and a Firestore timestamp. Older installed clients need an update to submit messages.
+Each message and its account-wide cooldown are saved together. Firestore enforces 30 seconds between messages across groups and devices. Deleting a message preserves its cooldown.
