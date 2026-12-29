@@ -553,7 +553,7 @@ aside .card {
     #1c1c20;
 }
 .track:not([data-state="empty"]) div {
-  background: #2a2a2e;
+  background: #995337;
   width: 100%;
   border-radius: inherit;
   min-height: 4px;
