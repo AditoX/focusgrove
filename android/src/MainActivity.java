@@ -19,6 +19,7 @@ public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
     private boolean visible;
+    private volatile LoginServer login;
     private volatile boolean failed;
 
     @Override public void onCreate(Bundle state) {
@@ -104,6 +105,7 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
     @Override protected void onDestroy() {
+        closeLogin();
         web.removeJavascriptInterface("FocusGroveAndroid");
         web.destroy();
         super.onDestroy();
@@ -148,7 +150,58 @@ public final class MainActivity extends Activity {
         return apps;
     }
 
+    private void closeLogin() {
+        LoginServer previous = login;
+        login = null;
+        if (previous != null) try { previous.close(); } catch (IOException ignored) { }
+    }
+
+    private void browse(String url) {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+    }
+
+    private void loginResult(String nonce, String body) {
+        if (isDestroyed()) return;
+        String detail = "{nonce:" + JSONObject.quote(nonce) + ",body:" + JSONObject.quote(body) + "}";
+        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('google-result',{detail:" + detail + "}))", null);
+    }
+
+    private void startLogin(String nonce) {
+        closeLogin();
+        new Thread(() -> {
+            String body = "";
+            try (LoginServer pending = new LoginServer(nonce);
+                 InputStream input = getAssets().open("login.html");
+                 ByteArrayOutputStream page = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                for (int len; (len=input.read(buf))!=-1;) page.write(buf,0,len);
+                login = pending;
+                runOnUiThread(() -> {
+                    if (login != pending) return;
+                    if (!visible || isDestroyed()) { closeLogin(); return; }
+                    try { browse(pending.url()); }
+                    catch (ActivityNotFoundException e) { closeLogin(); }
+                });
+                body = pending.receive(page.toByteArray());
+            } catch (IOException ignored) { }
+            final String result = body;
+            runOnUiThread(() -> loginResult(nonce, result));
+        }, "FocusGrove login").start();
+    }
+
     private final class Bridge {
+        @JavascriptInterface public void googleBrowser(String nonce) {
+            runOnUiThread(() -> { if (visible) startLogin(nonce); });
+        }
+        @JavascriptInterface public void accountBrowser() {
+            runOnUiThread(() -> {
+                if (!visible) return;
+                try { browse("https://focusgrove-aditox.vercel.app/#verify-email"); }
+                catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Open FocusGrove in your browser.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public String apps() {
             return new JSONObject(choices()).toString();
         }
