@@ -68,22 +68,48 @@ try {
   }, uid);
   assert.equal(seed, "permission-denied");
   await p.locator(".account").click();
-  await click("Send verification email");
-  await p.waitForTimeout(500);
-  const codes = await (
-    await ctx.request.get(
-      "http://127.0.0.1:9099/emulator/v1/projects/demo-focusgrove/oobCodes",
-    )
-  ).json();
-  const code = codes.oobCodes.find((c) => c.email === email);
-  assert.ok(code);
-  const apply = await ctx.request.post(
-    "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=fake-key",
-    { data: { oobCode: code.oobCode } },
+  const directGoogle = process.env.VERIFY_GOOGLE === "1";
+  if (!directGoogle) {
+    await click("Send verification email");
+    await p.getByText(/Firebase accepted the request/).waitFor();
+    assert.ok(await p.getByRole("button", { name: /Resend in/ }).isDisabled());
+    const codes = await (
+      await ctx.request.get(
+        "http://127.0.0.1:9099/emulator/v1/projects/demo-focusgrove/oobCodes",
+      )
+    ).json();
+    const code = codes.oobCodes.find((c) => c.email === email);
+    assert.ok(code);
+    const apply = await ctx.request.post(
+      "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=fake-key",
+      { data: { oobCode: code.oobCode } },
+    );
+    assert.ok(apply.ok());
+    await click("I’ve verified my email");
+    await p.getByText("Link Google account", { exact: true }).waitFor();
+  }
+  async function google(name) {
+    const pending = ctx.waitForEvent("page");
+    await click(name);
+    const popup = await pending;
+    await popup.waitForLoadState();
+    return popup;
+  }
+  const popup = await google(
+    directGoogle ? "Verify and link Google" : "Link Google account",
   );
-  assert.ok(apply.ok());
-  await click("I’ve verified my email");
-  await p.getByText("Link Google account", { exact: true }).waitFor();
+  await popup.getByText("Add new account", { exact: false }).click();
+  await popup.locator("#email-input").fill(email);
+  await popup.locator("#display-name-input").fill("Other name");
+  await popup.getByText("Sign in with Google.com", { exact: true }).click();
+  await p.locator("dialog").waitFor({ state: "detached" });
+  assert.equal(await userId(), uid);
+  await p.locator(".account").click();
+  await p.getByText("Google account linked").waitFor();
+  assert.equal(
+    await p.evaluate(() => window.testAuth.currentUser.emailVerified),
+    true,
+  );
   const group = await p.evaluate(
     (uid) =>
       window.testData.enter(
@@ -93,22 +119,7 @@ try {
       ),
     uid,
   );
-  async function google(name) {
-    const pending = ctx.waitForEvent("page");
-    await click(name);
-    const popup = await pending;
-    await popup.waitForLoadState();
-    return popup;
-  }
-  const popup = await google("Link Google account");
-  await popup.getByText("Add new account", { exact: false }).click();
-  await popup.locator("#email-input").fill(email);
-  await popup.locator("#display-name-input").fill("Other name");
-  await popup.getByText("Sign in with Google.com", { exact: true }).click();
-  await p.locator("dialog").waitFor({ state: "detached" });
-  assert.equal(await userId(), uid);
-  await p.locator(".account").click();
-  await p.getByText("Google account linked").waitFor();
+
   await click("Log out");
   await click("Log in");
   const again = await google("Continue with Google");

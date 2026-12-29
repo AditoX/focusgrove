@@ -215,7 +215,7 @@ function DesktopUpdate() {
     )
   );
 }
-function GoogleButton({ link, busy, onClick }) {
+function GoogleButton({ link, verify, busy, onClick }) {
   return (
     <button
       type="button"
@@ -241,7 +241,11 @@ function GoogleButton({ link, busy, onClick }) {
           d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36z"
         />
       </svg>
-      {link ? "Link Google account" : "Continue with Google"}
+      {verify
+        ? "Verify and link Google"
+        : link
+          ? "Link Google account"
+          : "Continue with Google"}
     </button>
   );
 }
@@ -275,7 +279,9 @@ function Dashboard({ user, pinned, setPinned }) {
     [timer, setTimer] = useState(() => read(key, fresh(prefs)));
   const [now, tick] = useState(Date.now()),
     [page, go] = useState(0),
-    [modal, open] = useState(""),
+    [modal, open] = useState(() =>
+      location.hash === "#verify-email" ? (uid ? "account" : "login") : "",
+    ),
     [large, expand] = useState(false);
   const [profile, setProfile] = useState(() => (uid ? {} : read("guest", {}))),
     [sessions, setSessions] = useState(() => (uid ? [] : read("sessions", [])));
@@ -615,7 +621,21 @@ function Dashboard({ user, pinned, setPinned }) {
     shield: "Focus shield",
     apps: "Choose apps",
   };
-  const [verificationSent, markSent] = useState(false);
+  const verificationKey = "verification:" + uid;
+  const [verificationSent, markSent] = useState(() =>
+    uid ? read(verificationKey, 0) : 0,
+  );
+  const waitSeconds = Math.max(
+    0,
+    Math.min(90, Math.ceil((verificationSent + 90000 - now) / 1000)),
+  );
+  const verifyWithGoogle =
+    cloud.googleAvailable &&
+    /@(gmail|googlemail)\.com$/i.test(user?.email || "");
+  useEffect(() => {
+    if (uid && location.hash === "#verify-email")
+      history.replaceState(null, "", location.pathname + location.search);
+  }, [uid]);
   const googleLinked = user?.providerData?.some(
     (p) => p.providerId === "google.com",
   );
@@ -624,14 +644,27 @@ function Dashboard({ user, pinned, setPinned }) {
     err("");
     try {
       if (action === "send") {
+        if (waitSeconds) return;
+        if (await cloud.refreshVerification(user)) {
+          markSent(store(verificationKey, 0));
+          return;
+        }
         await cloud.sendVerification(user);
-        markSent(true);
+        markSent(store(verificationKey, Date.now()));
       } else if (action === "check") {
         if (!(await cloud.refreshVerification(user)))
           throw Error("Open the link in your email first, then check again.");
-        markSent(false);
+        markSent(store(verificationKey, 0));
       } else {
         await cloud.googleLogin(user);
+        if (user && action === "verifyGoogle") {
+          if (!user.emailVerified)
+            throw Error(
+              "Google was linked, but Firebase still needs email verification. Check your inbox or request a new link.",
+            );
+          markSent(store(verificationKey, 0));
+          if (modal !== "account") return;
+        }
         if (user) say("Google linked to your account.");
         open("");
       }
@@ -652,7 +685,12 @@ function Dashboard({ user, pinned, setPinned }) {
               "That email already belongs to another profile.",
             "auth/requires-recent-login":
               "Log out and sign in again before linking Google.",
-            "auth/too-many-requests": "Please wait before trying again.",
+            "auth/too-many-requests":
+              "Firebase temporarily limited requests. Wait before trying again or use Google if available.",
+            "auth/quota-exceeded":
+              "The email limit has been reached. Try again later.",
+            "auth/user-token-expired":
+              "Please sign out and log back in to request another link.",
             "auth/network-request-failed":
               "Check your connection and try again.",
             "auth/unauthorized-domain":
@@ -1393,26 +1431,43 @@ function Dashboard({ user, pinned, setPinned }) {
               {needsVerification && (
                 <div className="verify-email">
                   <p>
-                    Verify {user.email} to create or join groups
-                    {cloud.googleAvailable && !googleLinked
-                      ? " or link Google"
-                      : ""}
-                    . Your saved sessions and current groups stay available.
+                    Verify {user.email} to create or join groups. Your current
+                    groups and study history stay available.
                   </p>
+                  {verifyWithGoogle && !googleLinked && (
+                    <>
+                      <GoogleButton
+                        verify
+                        busy={busy}
+                        onClick={() => accountAction("verifyGoogle")}
+                      />
+                      <p>
+                        Choose {user.email} in Google to verify without waiting
+                        for email.
+                      </p>
+                    </>
+                  )}
                   <button
                     className="soft wide"
                     type="button"
-                    disabled={busy}
+                    disabled={busy || waitSeconds > 0}
                     onClick={() => accountAction("send")}
                   >
-                    {verificationSent
-                      ? "Resend verification email"
-                      : "Send verification email"}
+                    {waitSeconds
+                      ? "Resend in " + waitSeconds + "s"
+                      : verificationSent
+                        ? "Resend verification email"
+                        : "Send verification email"}
                   </button>
-                  {verificationSent && (
+                  {verificationSent > 0 && (
                     <p role="status">
-                      Check your inbox and spam folder for the verification
-                      link.
+                      Firebase accepted the request at{" "}
+                      {new Date(verificationSent).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                      . Search all mail, including spam, for
+                      noreply@focusgrove-aditox.firebaseapp.com.
                     </p>
                   )}
                   <button
