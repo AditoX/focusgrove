@@ -6,3 +6,8 @@ extension/
 src-tauri/
 dist-desktop/
 .github/
+
+android/
+dist-android/
+
+brand-portfolio/

@@ -32,7 +32,7 @@ import {
 import config from "./firebase.json";
 const app = initializeApp(config);
 const auth =
-  import.meta.env.MODE === "desktop"
+  import.meta.env.MODE === "desktop" || import.meta.env.MODE === "android"
     ? initializeAuth(app, {
         persistence: [indexedDBLocalPersistence, browserLocalPersistence],
       })

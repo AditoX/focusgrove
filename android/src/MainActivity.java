@@ -1,0 +1,208 @@
+package app.focusgrove.mobile;
+
+import android.app.*;
+import android.content.*;
+import android.content.pm.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.telecom.TelecomManager;
+import android.view.*;
+import android.webkit.*;
+import android.widget.Toast;
+import org.json.*;
+import java.io.*;
+import java.util.*;
+
+public final class MainActivity extends Activity {
+    private static final String HOST = "appassets.androidplatform.net";
+    private WebView web;
+    private boolean visible;
+    private volatile boolean failed;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(246,248,243));
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        web.setWebViewClient(new LocalClient());
+        web.addJavascriptInterface(new Bridge(), "FocusGroveAndroid");
+        setContentView(web);
+        Window window = getWindow();
+        window.setStatusBarColor(Color.rgb(246,248,243));
+        window.setNavigationBarColor(Color.WHITE);
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        if (Build.VERSION.SDK_INT >= 35) {
+            View root = findViewById(android.R.id.content);
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets edges = insets.getInsets(WindowInsets.Type.systemBars() |
+                    WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(edges.left, edges.top, edges.right, edges.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private class LocalClient extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            // The native bridge is exclusive to our bundled document.
+            return true;
+        }
+        private WebResourceResponse denied() {
+            return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
+                Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+        }
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            Uri uri = r.getUrl();
+            if (!"https".equals(uri.getScheme())) return denied();
+            if (!HOST.equals(uri.getHost())) {
+                return !r.isForMainFrame() && uri.getHost() != null &&
+                    uri.getHost().endsWith(".googleapis.com") ? null : denied();
+            }
+            String path = uri.getPath();
+            if (path == null || path.contains("..") || !path.startsWith("/")) return denied();
+            String mime;
+            switch (path.substring(path.lastIndexOf('.') + 1)) {
+                case "html": mime = "text/html"; break;
+                case "js": mime = "application/javascript"; break;
+                case "css": mime = "text/css"; break;
+                case "svg": mime = "image/svg+xml"; break;
+                case "webp": mime = "image/webp"; break;
+                case "woff2": mime = "font/woff2"; break;
+                default: return denied();
+            }
+            Map<String,String> headers = new HashMap<>();
+            headers.put("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
+                "img-src 'self' data:; font-src 'self' data:; connect-src https://*.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+            headers.put("Cache-Control", "no-store");
+            try {
+                return new WebResourceResponse(mime, null, 200, "OK", headers, getAssets().open(path.substring(1)));
+            } catch (IOException ex) { return denied(); }
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if ("app.focusgrove.mobile.TIMER".equals(intent.getAction()))
+            web.evaluateJavascript("window.dispatchEvent(new Event('grovereturn'))", null);
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        visible = true;
+        refresh();
+    }
+    @Override protected void onPause() {
+        visible = false;
+        super.onPause();
+    }
+    @Override protected void onDestroy() {
+        web.removeJavascriptInterface("FocusGroveAndroid");
+        web.destroy();
+        super.onDestroy();
+    }
+    private void refresh() {
+        if (!isDestroyed()) web.evaluateJavascript("window.dispatchEvent(new Event('grovechange'))", null);
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        refresh();
+    }
+    private void openSettings(String action) {
+        try {
+            startActivity(new Intent(action, Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException e) {
+            try { startActivity(new Intent(action)); }
+            catch (ActivityNotFoundException ignored) {
+                Toast.makeText(this, "Open Special app access in Settings.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private Map<String,String> choices() {
+        PackageManager pm = getPackageManager();
+        Set<String> reserved = new HashSet<>(Arrays.asList(getPackageName(), "android",
+            "com.android.settings", "com.android.systemui", "com.android.phone",
+            "com.android.emergency", "com.android.dialer", "com.google.android.dialer",
+            getSystemService(TelecomManager.class).getDefaultDialerPackage()));
+        for (ResolveInfo info : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME), 0)) reserved.add(info.activityInfo.packageName);
+        for (String action : new String[]{Settings.ACTION_SETTINGS, Settings.ACTION_USAGE_ACCESS_SETTINGS,
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Intent.ACTION_DIAL}) {
+            for (ResolveInfo info : pm.queryIntentActivities(new Intent(action), 0))
+                reserved.add(info.activityInfo.packageName);
+        }
+        Map<String,String> apps = new HashMap<>();
+        for (ResolveInfo info : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+            String pkg = info.activityInfo.packageName;
+            if (!reserved.contains(pkg)) apps.put(pkg, info.loadLabel(pm).toString());
+        }
+        return apps;
+    }
+
+    private final class Bridge {
+        @JavascriptInterface public String apps() {
+            return new JSONObject(choices()).toString();
+        }
+        @JavascriptInterface public void save(String ids) {
+            try {
+                JSONArray list = new JSONArray(ids);
+                Set<String> selected = new HashSet<>();
+                for (int i = 0; i < list.length(); i++) selected.add(list.getString(i));
+                selected.retainAll(choices().keySet());
+                getSharedPreferences("focus", MODE_PRIVATE).edit().putStringSet("apps", selected).apply();
+                runOnUiThread(MainActivity.this::refresh);
+            } catch (JSONException ignored) { }
+        }
+        @JavascriptInterface public String status() {
+            Map<String,Object> result = new HashMap<>();
+            result.put("selected", FocusService.selected(MainActivity.this));
+            result.put("usage", FocusService.usageAllowed(MainActivity.this));
+            result.put("overlay", Settings.canDrawOverlays(MainActivity.this));
+            result.put("alerts", getSystemService(NotificationManager.class).areNotificationsEnabled());
+            result.put("active", FocusService.active);
+            result.put("failed", failed);
+            return new JSONObject(result).toString();
+        }
+        @JavascriptInterface public void permission(String kind) {
+            runOnUiThread(() -> {
+                if (!visible) return;
+                if ("overlay".equals(kind)) openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
+                if ("usage".equals(kind)) openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                if ("alerts".equals(kind)) {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                            !getPreferences(0).getBoolean("asked", false)) {
+                        getPreferences(0).edit().putBoolean("asked", true).apply();
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+                    } else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                }
+            });
+        }
+        @JavascriptInterface public void alert(String title, String body) {
+            runOnUiThread(() -> FocusService.alert(MainActivity.this, title, body));
+        }
+        @JavascriptInterface public void session(long until) {
+            runOnUiThread(() -> {
+                Intent service = new Intent(MainActivity.this, FocusService.class);
+                failed = false;
+                long remaining = until - System.currentTimeMillis();
+                if (remaining <= 0 || remaining > 14400000 || !FocusService.allowed(MainActivity.this)
+                        || FocusService.selected(MainActivity.this).isEmpty()) {
+                    stopService(service);
+                } else if (visible) {
+                    try { startForegroundService(service.putExtra("until", until)); }
+                    catch (RuntimeException e) { failed = true; }
+                }
+            });
+        }
+    }
+}

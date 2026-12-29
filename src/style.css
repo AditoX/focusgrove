@@ -534,8 +534,9 @@ aside .card {
 .rank:first-of-type b {
   color: #bd8225;
 }
-.rooms {
-  align-items: start;
+.group-actions {
+  margin-top: 16px;
+  flex-wrap: wrap;
 }
 .roombar {
   justify-content: start;
@@ -965,4 +966,55 @@ summary {
 .session-track i:last-child,
 .session-key span:last-child::before {
   background: #d39926;
+}
+
+.app-blocking {
+  order: -1;
+}
+.app-blocking .wide {
+  justify-content: space-between;
+  padding: 0 14px;
+}
+.app-blocking .soft svg:last-child {
+  margin-left: auto;
+}
+.picker > .row {
+  min-height: 46px;
+  font-size: 13px;
+}
+.picker .link {
+  margin: 0;
+  min-height: 42px;
+}
+.app-list {
+  max-height: 38vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.app-list span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-list small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app-list input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--green);
+  margin: 0;
 }

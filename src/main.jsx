@@ -60,8 +60,10 @@ import {
   next,
 } from "./time";
 import { version as installedVersion } from "../package.json";
+import { mobile, useAppBlocking, AppBlocking, AppPicker } from "./android";
 const desktop = isTauri();
-if (import.meta.env.MODE !== "desktop") import("./web-install");
+if (import.meta.env.MODE !== "android" && import.meta.env.MODE !== "desktop")
+  import("./web-install");
 const read = (key, fallback) =>
   JSON.parse(localStorage.getItem("fg:" + key) || "null") ?? fallback;
 function store(key, value) {
@@ -144,8 +146,7 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Desktop update · Get FocusGrove {installedVersion} with live daily study
-        group rankings
+        Download FocusGrove for Android, Windows, Mac and Linux
       </a>
       <Icon
         title="Dismiss desktop update"
@@ -272,6 +273,7 @@ function Dashboard({ user, pinned, setPinned }) {
   // Publish the baseline and interval once. Each viewer advances the clock locally.
   const focusStart = timer.rest ? 0 : timer.started;
   const focusEnd = focusStart ? focusStart + timer.left * 1000 : 0;
+  const blocking = useAppBlocking(focusEnd);
   const dailySeconds = Math.min(
     86400,
     total(sessions, today) + total(entries(timer, focusStart || now), today),
@@ -331,6 +333,7 @@ function Dashboard({ user, pinned, setPinned }) {
   }
   function notify(title, body, tag) {
     if (!notifications) return;
+    if (mobile) return mobile.alert(title, body);
     if (desktop) {
       invoke("notify_user", { title, body }).catch(() => {});
       return;
@@ -381,6 +384,12 @@ function Dashboard({ user, pinned, setPinned }) {
     open("");
   }
   useEffect(() => {
+    function returnToTimer() {
+      go(0);
+      open("");
+      window.scrollTo(0, 0);
+    }
+    if (mobile) window.addEventListener("grovereturn", returnToTimer);
     function sync(e) {
       if (e.key === "fg:" + key) setTimer(read(key, fresh(prefs)));
       if (e.key === "fg:sessions" && !uid) setSessions(read("sessions", []));
@@ -395,6 +404,7 @@ function Dashboard({ user, pinned, setPinned }) {
     return () => {
       clearInterval(id);
       window.removeEventListener("storage", sync);
+      if (mobile) window.removeEventListener("grovereturn", returnToTimer);
       window.removeEventListener("keydown", esc);
     };
   }, []);
@@ -460,7 +470,8 @@ function Dashboard({ user, pinned, setPinned }) {
                   ?.name || "A group member";
               const title = "New group message";
               const body = sender + ": " + message.text;
-              if (desktop)
+              if (mobile) notify(title, body);
+              else if (desktop)
                 invoke("notify_user", { title, body }).catch(() => {});
               else if (
                 notifications &&
@@ -507,7 +518,7 @@ function Dashboard({ user, pinned, setPinned }) {
       (running ? countdown + " · " : "") + "FocusGrove · " + titles[page];
   }, [countdown, running, page]);
   useEffect(() => {
-    if (desktop) return;
+    if (mobile || desktop) return;
     const until =
       running && !timer.rest ? timer.started + timer.left * 1000 : 0;
     const request = crypto.randomUUID();
@@ -571,6 +582,7 @@ function Dashboard({ user, pinned, setPinned }) {
     join: "Join a group",
     leave: "Leave this group?",
     shield: "Focus shield",
+    apps: "Choose apps",
   };
   async function submit(e) {
     e.preventDefault();
@@ -750,7 +762,7 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
-      {desktop ? <DesktopUpdate /> : <ReleaseNotice />}
+      {!mobile && (desktop ? <DesktopUpdate /> : <ReleaseNotice />)}
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>
@@ -773,7 +785,7 @@ function Dashboard({ user, pinned, setPinned }) {
             })}
           </nav>
           <div className="row account-actions">
-            {!desktop && (
+            {!mobile && !desktop && (
               <a
                 className="icon get-app"
                 href="/download/"
@@ -858,7 +870,13 @@ function Dashboard({ user, pinned, setPinned }) {
                 </div>
                 <Progress value={dayTime} goal={goal} />
               </section>
-              {desktop ? (
+              {mobile ? (
+                <AppBlocking
+                  state={blocking}
+                  focusing={!!focusEnd}
+                  choose={() => open("apps")}
+                />
+              ) : desktop ? (
                 <section className="card shield">
                   <div className="row">
                     <h2>
@@ -983,13 +1001,32 @@ function Dashboard({ user, pinned, setPinned }) {
                 Join group
               </button>
             </div>
-            <div className={page === 2 ? "grid rooms" : ""}>
-              {page === 2 && (
+            {page === 2 ? (
+              <>
                 <Chat
                   {...{ messages, members, uid, room, fail }}
                   key={room.id}
                 />
-              )}
+                <div className="row group-actions">
+                  <button
+                    className="soft"
+                    aria-label={"Copy invite code " + room.id}
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(room.id)
+                        .then(() => say("Invite code copied."))
+                        .catch(() => say(room.id))
+                    }
+                  >
+                    Invite code · {room.id}
+                    <Copy />
+                  </button>
+                  <button className="link" onClick={() => open("leave")}>
+                    Leave group
+                  </button>
+                </div>
+              </>
+            ) : (
               <section className="card">
                 <h2>
                   <Trophy />
@@ -1002,31 +1039,11 @@ function Dashboard({ user, pinned, setPinned }) {
                 <p>
                   Ranked by saved focus time. Resets Sunday at midnight IST.
                 </p>
-                {page === 2 ? (
-                  <>
-                    <button
-                      className="soft wide"
-                      onClick={() =>
-                        navigator.clipboard
-                          .writeText(room.id)
-                          .then(() => say("Invite code copied."))
-                          .catch(() => say(room.id))
-                      }
-                    >
-                      {room.id}
-                      <Copy />
-                    </button>
-                    <button className="link" onClick={() => open("leave")}>
-                      Leave group
-                    </button>
-                  </>
-                ) : (
-                  <button className="link" onClick={() => go(2)}>
-                    Open group chat <ArrowRight />
-                  </button>
-                )}
+                <button className="link" onClick={() => go(2)}>
+                  Open group chat <ArrowRight />
+                </button>
               </section>
-            </div>
+            )}
           </>
         )}
       </main>
@@ -1048,6 +1065,8 @@ function Dashboard({ user, pinned, setPinned }) {
                 Discard session
               </button>
             </>
+          ) : modal === "apps" ? (
+            <AppPicker state={blocking} close={() => open("")} />
           ) : modal === "shield" ? (
             <ShieldSetup shield={shield} error={shieldError} />
           ) : (
@@ -1087,7 +1106,8 @@ function Dashboard({ user, pinned, setPinned }) {
                       <option value="off">Off</option>
                     </select>
                   </label>
-                  {"Notification" in window &&
+                  {!mobile &&
+                    "Notification" in window &&
                     Notification.permission === "default" && (
                       <button
                         type="button"
@@ -1108,10 +1128,20 @@ function Dashboard({ user, pinned, setPinned }) {
                         Allow browser notifications
                       </button>
                     )}
-                  {"Notification" in window &&
+                  {!mobile &&
+                    "Notification" in window &&
                     Notification.permission === "denied" && (
                       <p>Notifications are blocked in your browser settings.</p>
                     )}
+                  {mobile && !blocking.alerts && (
+                    <button
+                      type="button"
+                      className="soft wide"
+                      onClick={() => mobile.permission("alerts")}
+                    >
+                      Allow Android notifications
+                    </button>
+                  )}
                   <DurationFields
                     name="pomodoro"
                     title="Pomodoro"

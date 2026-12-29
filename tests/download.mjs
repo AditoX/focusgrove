@@ -23,7 +23,7 @@ try {
     );
   }
   await link.click();
-  await page.getByText("FocusGrove for desktop").waitFor();
+  await page.getByRole("heading", { name: "Download FocusGrove" }).waitFor();
   for (const width of [1350, 1024, 855, 750, 390, 320]) {
     await page.setViewportSize({ width, height: 920 });
     assert.ok(
@@ -41,7 +41,10 @@ try {
   const links = await page
     .locator("a[download]")
     .evaluateAll((links) => links.map((link) => link.href));
-  assert.equal(links.length, 5);
+  assert.equal(links.length, 6);
+  const checksumURL = await page
+    .getByText("SHA-256 checksums")
+    .evaluate((a) => a.href);
   console.log("Layout passed");
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   const manifest = await page.evaluate(async () =>
@@ -66,14 +69,15 @@ try {
   assert.deepEqual(errors, []);
   console.log("Offline timer restored");
   if (!process.env.SKIP_PACKAGES) {
-    const sums = await (
-      await ctx.request.get(new URL("SHA256SUMS.txt", links[0]).href)
-    ).text();
+    const sums = await (await ctx.request.get(checksumURL)).text();
     for (const link of links) {
       const r = await ctx.request.get(link);
       assert.equal(r.status(), 200);
       const content = await r.body();
-      assert.ok(content.length > 1000000, link);
+      assert.ok(
+        content.length > (link.endsWith(".apk") ? 500000 : 1000000),
+        link,
+      );
       const hash = createHash("sha256").update(content).digest("hex");
       assert.ok(sums.includes(hash + "  " + link.split("/").pop()), link);
       console.log("Verified", link, content.length);
