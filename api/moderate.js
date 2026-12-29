@@ -53,7 +53,7 @@ async function verdict(text, members) {
     "https://integrate.api.nvidia.com/v1/chat/completions",
     {
       method: "POST",
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(25000),
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + process.env.NVIDIA_API_KEY,
@@ -73,7 +73,7 @@ async function verdict(text, members) {
       }),
     },
   );
-  if (!response.ok) return "held";
+  if (!response.ok) throw Error("NIM HTTP " + response.status);
   const choice = (await response.json()).choices?.[0];
   return choice?.finish_reason === "stop" &&
     JSON.parse(choice.message.content)["User Safety"] === "safe"
@@ -123,7 +123,7 @@ export default async function moderate(req, res) {
         item.text,
         await getDocs(collection(group, "members")),
       );
-    } catch {}
+    } catch (error) { console.warn("Moderation held", error.message.startsWith("NIM HTTP") ? error.message : error.name); }
     await runTransaction(db, async (tx) => {
       const current = await tx.get(ref);
       if (current.get("status") !== "reviewing") return;
