@@ -59,7 +59,7 @@ async function verdict(text, members) {
         Authorization: "Bearer " + process.env.NVIDIA_API_KEY,
       },
       body: JSON.stringify({
-        model: "nvidia/llama-3.1-nemoguard-8b-content-safety",
+        model: "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
         temperature: 0,
         max_tokens: 128,
         messages: [
