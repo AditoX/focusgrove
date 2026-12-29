@@ -49,17 +49,31 @@ async function verdict(text, members) {
     words.some((w) => !vocabulary.has(w) || names.has(w))
   )
     return "privacy";
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: "Bearer " + process.env.NVIDIA_API_KEY.trim(),
+  };
+  const catalog = await fetch("https://integrate.api.nvidia.com/v1/models", {
+    headers,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!catalog.ok) throw Error("NIM HTTP catalog " + catalog.status);
+  const available = new Set((await catalog.json()).data.map((m) => m.id));
+  const model = [
+    "meta/llama-3.1-8b-instruct",
+    "meta/llama-3.3-70b-instruct",
+    "google/gemma-3-4b-it",
+    "nvidia/nemotron-3.5-bolt-e4b",
+  ].find((id) => available.has(id));
+  if (!model) return "no-supported-model";
   const response = await fetch(
     "https://integrate.api.nvidia.com/v1/chat/completions",
     {
       method: "POST",
       signal: AbortSignal.timeout(25000),
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + process.env.NVIDIA_API_KEY,
-      },
+      headers,
       body: JSON.stringify({
-        model: "google/gemma-3-12b-it",
+        model,
         temperature: 0,
         max_tokens: 128,
         messages: [
@@ -73,7 +87,21 @@ async function verdict(text, members) {
       }),
     },
   );
-  if (!response.ok) throw Error("NIM HTTP " + response.status);
+  if (!response.ok) {
+    const detail = await response.text();
+    const category = [
+      "model",
+      "function",
+      "account",
+      "endpoint",
+      "route",
+      "not found",
+      "credit",
+    ]
+      .filter((word) => detail.toLowerCase().includes(word))
+      .join("-");
+    throw Error("NIM HTTP " + response.status + " " + model + " " + category);
+  }
   const choice = (await response.json()).choices?.[0];
   if (choice?.finish_reason !== "stop") return "incomplete";
   const label = choice.message.content.trim().toLowerCase();
