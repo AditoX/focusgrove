@@ -191,6 +191,52 @@ nav button:hover,
   grid-template-columns: minmax(0, 2.06fr) minmax(335px, 1fr);
   gap: 22px;
   margin-bottom: 38px;
+  position: relative;
+}
+.grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 26% 34% at 67% 47%, #ff32004a, transparent),
+    radial-gradient(ellipse 25% 27% at 16% 68%, #ff5a1f2e, transparent),
+    radial-gradient(ellipse 24% 22% at 80% 13%, #fafaff20, transparent);
+}
+.grid .card,
+.grid .scene:not(.large) {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(
+        135deg,
+        #ffffff10,
+        transparent 31%,
+        transparent 71%,
+        #ffffff05
+      )
+      padding-box,
+    var(--glass-surface) padding-box,
+    linear-gradient(145deg, #ffffff70, #ffffff12 27%, #ffffff09 64%, #ffffff45)
+      border-box;
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    inset 0 1px 1px #ffffff14,
+    inset 0 -1px 2px #ffffff08,
+    0 12px 32px #00000059;
+}
+.grid .card {
+  --glass-surface: linear-gradient(150deg, #151519e8, #0c0c0fd9);
+}
+.grid .scene {
+  --glass-surface: linear-gradient(165deg, #070709f5, #000000e6);
+}
+.grid .scene:not(.large)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(#ffffff17 0.85px, transparent 1px) center / 9px
+    9px;
 }
 .card,
 .scene {
@@ -292,7 +338,8 @@ nav button:hover,
   }
 }
 @keyframes clock-glow {
-  0%, 100% {
+  0%,
+  100% {
     filter: drop-shadow(0 0 3px #ff320040) drop-shadow(0 0 9px #ff320014);
   }
   50% {
@@ -496,16 +543,23 @@ aside .card {
   width: min(80%, 55px);
   height: 104px;
   border-radius: 10px;
-  background: #28282c;
+  background: #111114;
   position: relative;
   display: flex;
   align-items: end;
 }
-.track div {
-  background: #ff3200;
+.track[data-state="empty"] {
+  background: radial-gradient(#ffffff28 1px, transparent 1.2px) center / 6px 6px
+    #1c1c20;
+}
+.track:not([data-state="empty"]) div {
+  background: #2a2a2e;
   width: 100%;
   border-radius: inherit;
-  min-height: 0;
+  min-height: 4px;
+}
+.track[data-state="met"] div {
+  background: linear-gradient(to top, #ff3b00, #ff8a3d);
 }
 .track small {
   position: absolute;
@@ -522,13 +576,6 @@ aside .card {
 .bars .today {
   color: var(--accent);
   font-weight: 850;
-}
-.today .track {
-  background: #401f25;
-}
-.today .track div {
-  min-height: 5px;
-  background: var(--accent);
 }
 .groupempty {
   text-align: center;
@@ -569,12 +616,27 @@ aside .card {
 .messages small {
   margin-left: auto;
 }
+.rank {
+  color: #a1a1aa;
+}
 .rank b {
   min-width: 32px;
-  color: var(--accent);
 }
-.rank:first-of-type b {
+.rank[data-rank="1"] {
+  background: #261812;
+  border-radius: 12px;
+  border-color: transparent;
+  margin: 6px -10px;
+  padding-inline: 10px;
+  color: #f5f5f5;
+}
+.rank[data-rank="1"] b {
+  color: #ff5a1f;
+}
+.rank em {
   color: #ff805f;
+  font-style: normal;
+  font-weight: 800;
 }
 .group-actions {
   margin-top: 16px;
@@ -1127,13 +1189,6 @@ nav button.chosen {
 }
 .ring svg circle:first-child {
   stroke-dasharray: 2.5 2.108;
-}
-.track {
-  background-image: radial-gradient(#ffffff1c 1px, transparent 1.2px);
-  background-size: 6px 6px;
-}
-.track div {
-  mask-image: repeating-linear-gradient(0deg, black 0 5px, transparent 5px 7px);
 }
 @media (max-width: 650px) {
   .time.hours {

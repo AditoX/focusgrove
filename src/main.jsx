@@ -1742,7 +1742,17 @@ function Week({ all, today, week, goal, more }) {
       <div className="bars">
         {days.map((s, i) => (
           <div className={start + i === today ? "today" : ""} key={i}>
-            <div className="track" title={duration(s)}>
+            <div
+              className="track"
+              data-state={
+                start + i > today || !s
+                  ? "empty"
+                  : s >= goal * 60
+                    ? "met"
+                    : "partial"
+              }
+              title={duration(s)}
+            >
               <div style={{ height: (100 * s) / max + "%" }} />
               {s > 0 && <small>{duration(s)}</small>}
             </div>
@@ -1776,16 +1786,20 @@ function Empty({ mini, action }) {
   );
 }
 function Ranks({ rows, uid, daily }) {
-  return rows.map((m) => (
-    <div className="rank line" key={m.id}>
-      <b>#{rows.findIndex((r) => r.seconds === m.seconds) + 1}</b>
-      <span>
-        {m.name}
-        {uid === m.id ? " (you)" : ""}
-      </span>
-      <strong>{daily ? clock(m.seconds, 3600) : duration(m.seconds)}</strong>
-    </div>
-  ));
+  return rows.map((m) => {
+    const rank = rows.findIndex((r) => r.seconds === m.seconds) + 1;
+    const self = uid === m.id;
+    return (
+      <div className="rank line" data-rank={rank} key={m.id}>
+        <b>#{rank}</b>
+        <span>
+          {m.name}
+          {self && <em> (you)</em>}
+        </span>
+        <strong>{daily ? clock(m.seconds, 3600) : duration(m.seconds)}</strong>
+      </div>
+    );
+  });
 }
 function Chat({ messages, members, uid, room, fail }) {
   const list = useRef();
