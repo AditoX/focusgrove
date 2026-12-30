@@ -279,13 +279,13 @@ footer > a {
 }
 :root.light {
   color-scheme: light;
-  --base: #faf8f6;
-  --ink: #201915;
-  --muted: #514844;
+  --base: #f6f8f3;
+  --ink: #163f2e;
+  --muted: #506559;
   --panel: #fff;
-  --edge: #ded6d1;
-  --soft: #f0eae7;
-  --accent: #c13008;
+  --edge: #dbe6da;
+  --soft: #e9f3e7;
+  --accent: #205d42;
 }
 .open {
   margin-left: auto;
@@ -404,5 +404,45 @@ h2 svg,
 @keyframes drop {
   50% {
     transform: translateY(3px);
+  }
+}
+.light .hero {
+  background: #f6f8f3 url("../src/ink-lake.webp") center bottom/100% 100%
+    no-repeat;
+}
+.light .hero::before {
+  width: 22%;
+  height: 53%;
+  left: 1%;
+  bottom: 13%;
+  background: url("../src/bonsai.webp") center bottom/contain no-repeat;
+}
+.light .buttons a,
+.light .browser button {
+  background: #205d42;
+  color: white;
+}
+.light .buttons a:hover {
+  background: #163f2e;
+}
+.light article:hover {
+  border-color: #205d42;
+  box-shadow: 0 12px 30px #163f2e12;
+}
+.light article,
+.light .browser {
+  background-image: none;
+}
+.light .eyebrow {
+  background: #ffbe38;
+}
+@media (max-width: 840px) {
+  .light .hero::before {
+    height: 26%;
+    bottom: 10%;
+  }
+  .light .hero {
+    background-size: 100% 65%;
+    background-color: #faf8ef;
   }
 }

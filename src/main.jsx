@@ -160,7 +160,8 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Update FocusGrove for the study calendar and group chat on Android, Windows and Mac
+        Update FocusGrove for the study calendar and group chat on Android,
+        Windows and Mac
       </a>
       <Icon
         title="Dismiss app update"
@@ -641,6 +642,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const hour = new Date(now + 19800000).getUTCHours();
   const modals = {
     goal: "Daily target",
+    grove: "My bonsai grove",
     prefs: "Timer settings",
     login: "Welcome back",
     signup: "Create an account",
@@ -778,6 +780,11 @@ function Dashboard({ user, pinned, setPinned }) {
         const enabled = f.notifications === "on";
         setNotifications(store("notifications", enabled));
         update(fresh(p, timer.mode, 1, timer.rest));
+      } else if (modal === "grove") {
+        const label = f.habit.trim();
+        if (uid) await cloud.profile(uid, { treeLabels: { [trees]: label } });
+        else
+          setGuestTrees(store("guestTrees", { ...guestTrees, [trees]: label }));
       } else if (modal === "goal") {
         change({ goal: goalMinutes(+f.goal) });
         say("Daily target updated.");
@@ -825,6 +832,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const actionNames = {
     prefs: "Save settings",
     goal: "Save target",
+    grove: "Save tree",
     login: "Log in",
     signup: "Sign up",
     reset: "Send reset link",
@@ -833,8 +841,24 @@ function Dashboard({ user, pinned, setPinned }) {
     join: "Join group",
     leave: "Leave group",
   };
+  const studyDays = new Set(
+    sessions.filter((s) => s.seconds > 0 && s.day <= today).map((s) => s.day),
+  ).size;
+  const trees = Math.floor(studyDays / 7);
+  const growth = studyDays % 7;
+  const [guestTrees, setGuestTrees] = useState(() => read("guestTrees", {}));
+  const labels = uid ? (profile.treeLabels ?? {}) : guestTrees;
   const timerCard = (
     <section className={"scene " + (large ? "large" : "")}>
+      <div
+        className="bonsai"
+        aria-hidden="true"
+        style={{ "--growth": 0.68 + growth * 0.05 }}
+      >
+        {Array.from({ length: Math.min(6, trees) }, (_, i) => (
+          <i key={i} style={{ "--tree": i }} />
+        ))}
+      </div>
       <div className="timerbar">
         <Icon
           title="Timer settings"
@@ -927,6 +951,15 @@ function Dashboard({ user, pinned, setPinned }) {
           }
         />
       </div>
+      <button
+        className="growth"
+        onClick={() => open("grove")}
+        aria-label="My bonsai grove"
+      >
+        {labels[trees] && <span>{labels[trees]}</span>}
+        {growth}/7 study days · {trees} {trees === 1 ? "tree" : "trees"}{" "}
+        <ChevronRight />
+      </button>
     </section>
   );
   return (
@@ -1251,6 +1284,33 @@ function Dashboard({ user, pinned, setPinned }) {
             <ShieldSetup shield={shield} error={shieldError} />
           ) : (
             <form onSubmit={submit}>
+              {modal === "grove" && (
+                <>
+                  <p>
+                    Every seven days with saved focus time adds a tree to your
+                    grove. You can skip days without losing progress.
+                  </p>
+                  <label>
+                    Task or habit for tree {trees + 1}
+                    <input
+                      name="habit"
+                      maxLength={40}
+                      defaultValue={labels[trees] || ""}
+                      placeholder="Morning revision"
+                    />
+                  </label>
+                  <p>
+                    {growth} of 7 study days · {studyDays} days in total
+                  </p>
+                  {trees > 0 && (
+                    <ul className="grove-list">
+                      {Array.from({ length: trees }, (_, i) => (
+                        <li key={i}>{labels[i] || "Tree " + (i + 1)}</li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
               {modal === "goal" && (
                 <>
                   <p>

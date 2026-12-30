@@ -6,7 +6,7 @@ function applyTheme(dark) {
   root.classList.toggle("light", !dark);
   document.querySelector('meta[name="theme-color"]').content = dark
     ? "#000000"
-    : "#faf8f6";
+    : "#f6f8f3";
 }
 
 function restoreTheme() {

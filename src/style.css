@@ -1261,28 +1261,28 @@ nav button.chosen {
 
 :root.light {
   color-scheme: light;
-  color: #201915;
-  background: #faf8f6;
+  color: #163f2e;
+  background: #f6f8f3;
   --panel: #fff;
-  --raised: #f1edeb;
-  --soft: #ffe9df;
-  --accent: #bd350d;
-  --muted: #605853;
-  --line: #e4ddd9;
+  --raised: #e9f3e7;
+  --soft: #e9f3e7;
+  --accent: #205d42;
+  --muted: #506559;
+  --line: #dbe6da;
 }
 .light .grid .card,
 .light .grid .scene {
-  --glass-surface: linear-gradient(145deg, #fffffff5, #fffaf7dc);
-  border-color: #e9dfda;
+  --glass-surface: linear-gradient(145deg, #fffffff5, #f6f8f3ed);
+  border-color: #dbe6da;
   box-shadow:
     inset 0 1px #fff,
-    0 6px 20px #53200b0d;
+    0 6px 20px #163f2e0d;
 }
 .light .grid .scene::after {
   background-image: radial-gradient(#552a171c 1px, transparent 1px);
 }
 .light .scene.large {
-  background: #faf8f6;
+  background: #f6f8f3;
 }
 .light .scene .icon,
 .light .modes,
@@ -1290,7 +1290,7 @@ nav button.chosen {
 .light .badge,
 .light .track {
   background: var(--raised);
-  color: #453933;
+  color: #163f2e;
 }
 .light .modes button,
 .light .date,
@@ -1305,21 +1305,21 @@ nav button.chosen {
 .light .brand,
 .light .summary strong,
 .light .duration-fields input {
-  color: #201915;
+  color: #163f2e;
 }
 .light .modes button.on {
   background: white;
-  color: #221a15;
-  box-shadow: 0 1px 5px #47281726;
+  color: #163f2e;
+  box-shadow: 0 1px 5px #163f2e15;
 }
 .light .round i:not(.lit) {
-  background: #d3c2b9;
+  background: #c4d6c5;
 }
 .light .time {
-  --accent: #ed3905;
+  --accent: #163f2e;
 }
 .light .ring svg {
-  stroke: #e7dfdb;
+  stroke: #e9f3e7;
 }
 .light
   :is(
@@ -1337,7 +1337,7 @@ nav button.chosen {
   color: var(--accent);
 }
 .light .account {
-  border-color: #e6c3b6;
+  border-color: #cadfcb;
 }
 .light
   :is(
@@ -1352,38 +1352,38 @@ nav button.chosen {
   color: var(--accent);
 }
 .light .primary {
-  background: #ff450f;
-  color: black;
+  background: #205d42;
+  color: white;
 }
 .light .primary:hover {
-  background: #ff7548;
+  background: #69a579;
 }
 .light input,
 .light select {
   background: #fff;
-  border-color: #cdc3bc;
+  border-color: #cadfcb;
 }
 .light .track[data-state="empty"] {
-  background: radial-gradient(#b9afa6 1px, transparent 1.2px) center / 6px 6px
-    #f3efec;
+  background: radial-gradient(#b1cbb9 1px, transparent 1.2px) center / 6px 6px
+    #e9f3e7;
 }
 .light .groupempty img {
   filter: grayscale(1);
 }
 .light .month-grid button {
-  background: #f5f1ee;
-  color: #493d35;
-  border-color: #ebe4de;
+  background: #f6f8f3;
+  color: #163f2e;
+  border-color: #deebdd;
 }
 .light .month-grid button:has(strong) {
-  background: #ffdecc;
+  background: #deebdd;
 }
 .light .month-grid strong {
-  color: #872604;
+  color: #205d42;
 }
 .light .month-grid button[data-goal="true"] {
-  background: linear-gradient(145deg, #ff813e, #ff450d);
-  color: black;
+  background: linear-gradient(145deg, #ffda7b, #ff450d);
+  color: #163f2e;
 }
 .light .month-grid [data-goal="true"] strong {
   color: inherit;
@@ -1392,7 +1392,7 @@ nav button.chosen {
   border-color: var(--accent);
 }
 .light .day-detail strong {
-  color: #201915;
+  color: #163f2e;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root,
@@ -1442,5 +1442,159 @@ nav button.chosen {
   }
   .account-actions .account {
     font-size: 12px;
+  }
+}
+.bonsai,
+.growth {
+  display: none;
+}
+.light .grid::before,
+.light .grid .scene:not(.large)::after {
+  display: none;
+}
+.light .grid .scene:not(.large),
+.light .grid .scene.large {
+  background: #f6f8f3 url("./ink-lake.webp") center bottom / 100% 100% no-repeat;
+}
+.light .scene::before {
+  display: none;
+}
+.light .bonsai {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  left: 1%;
+  bottom: 13%;
+  width: 26%;
+  aspect-ratio: 1.06;
+  pointer-events: none;
+}
+.light .bonsai::after,
+.bonsai i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./bonsai.webp") center bottom/contain no-repeat;
+  transform-origin: 40% bottom;
+  transform: scale(var(--growth));
+}
+.bonsai i {
+  opacity: 0.76;
+  transform: translateX(calc(-37% + var(--tree) * 17%)) scale(0.4);
+}
+.bonsai i:nth-child(even) {
+  opacity: 0.55;
+  bottom: 4%;
+  transform: translateX(calc(-37% + var(--tree) * 17%)) scale(-0.52, 0.52);
+}
+.light .growth {
+  display: block;
+  margin: 16px 0 20px;
+  color: #205d42;
+  font-size: 12px;
+  font-weight: 750;
+  background: #f6f8f3d9;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+.light .time svg {
+  animation: none;
+  filter: none;
+}
+.light .time g[fill="var(--accent)"] {
+  fill: #205d42;
+}
+.light .ring .fill {
+  stroke: #205d42;
+}
+.light .round .lit,
+.light .heading h1 svg {
+  color: #ffbe38;
+  fill: #ffbe38;
+}
+.light .round .lit {
+  background: #ffbe38;
+}
+.light .start {
+  box-shadow: 0 4px 14px #163f2e20;
+}
+.light .track[data-state="met"] div {
+  background: linear-gradient(#579268, #205d42);
+}
+.light .track[data-state="partial"] div {
+  background: #a4c7a7;
+}
+.light .track small {
+  background: #163f2ee6;
+}
+.light .groupempty img {
+  filter: none;
+}
+.light .grid .card {
+  background: linear-gradient(145deg, #fff, #fcfefb);
+}
+.light .month-grid button[aria-pressed="true"],
+.light .month-grid button:enabled:hover {
+  box-shadow: inset 0 0 0 2px #205d42;
+}
+.light :focus-visible {
+  outline-color: #205d42;
+}
+.light .toast {
+  background: #163f2e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light .bonsai::after {
+    transition: transform 1.2s ease;
+  }
+}
+@media (max-width: 650px) {
+  .light .grid .scene:not(.large) {
+    padding-bottom: 95px;
+    background-size: 100% 66%;
+    background-color: #faf8ef;
+  }
+  .light .bonsai {
+    width: 33%;
+    bottom: 8%;
+    left: -1%;
+  }
+  .light .growth {
+    margin: 10px 0 0;
+  }
+}
+.light button.growth {
+  display: flex;
+  gap: 4px;
+  max-width: 70%;
+}
+.growth svg {
+  width: 14px;
+  height: 14px;
+}
+.growth span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 16ch;
+}
+.grove-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  gap: 10px;
+  max-height: 200px;
+  overflow: auto;
+  padding: 0;
+}
+.grove-list li {
+  padding-top: 66px;
+  text-align: center;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  background: url("./bonsai.webp") center top/64px auto no-repeat;
+}
+@media (max-width: 650px) {
+  .light button.growth {
+    max-width: 93%;
   }
 }
