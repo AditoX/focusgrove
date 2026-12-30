@@ -291,31 +291,6 @@ footer > a {
   margin-left: auto;
   display: block;
 }
-#theme {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  padding: 10px;
-  background: var(--soft);
-  isolation: isolate;
-}
-#theme::before {
-  content: "";
-  position: absolute;
-  inset: 4px auto 4px 4px;
-  width: 32px;
-  background: #ff450f;
-  border-radius: 50%;
-  transform: translateX(32px);
-  z-index: -1;
-}
-.light #theme::before {
-  transform: translateX(0);
-}
-#theme[aria-pressed="true"] svg:last-child,
-.light #theme svg:first-child {
-  color: black;
-}
 .hero::before {
   content: "";
   position: absolute;
@@ -391,17 +366,6 @@ h2 svg,
       border-color 0.4s,
       transform 0.3s,
       box-shadow 0.3s;
-  }
-  #theme::before {
-    transition: transform 0.45s cubic-bezier(0.3, 1.55, 0.5, 1);
-  }
-  #theme svg {
-    transition:
-      transform 0.5s,
-      color 0.35s;
-  }
-  .light #theme svg {
-    transform: rotate(360deg);
   }
   .hero::before {
     animation: rise 1.15s cubic-bezier(0.2, 0.8, 0.2, 1);

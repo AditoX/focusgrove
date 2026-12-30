@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
 import "./style.css";
+import { bindTheme } from "./theme";
 import MatrixTime from "./MatrixTime";
 import {
   Timer,
@@ -11,6 +12,7 @@ import {
   Settings2,
   CalendarDays,
   Sun,
+  Moon,
   Play,
   Pause,
   RotateCcw,
@@ -137,6 +139,16 @@ function Modal({ title, close, children }) {
         {children}
       </div>
     </dialog>
+  );
+}
+function ThemeToggle() {
+  const button = useRef(null);
+  useEffect(() => bindTheme(button.current), []);
+  return (
+    <button ref={button} id="theme" type="button" aria-label="Dark theme">
+      <Sun />
+      <Moon />
+    </button>
   );
 }
 function ReleaseNotice() {
@@ -942,6 +954,7 @@ function Dashboard({ user, pinned, setPinned }) {
             })}
           </nav>
           <div className="row account-actions">
+            <ThemeToggle />
             {!mobile && !desktop && (
               <a
                 className="icon get-app"

@@ -1258,3 +1258,189 @@ nav button.chosen {
     font-size: 14cqw;
   }
 }
+
+:root.light {
+  color-scheme: light;
+  color: #201915;
+  background: #faf8f6;
+  --panel: #fff;
+  --raised: #f1edeb;
+  --soft: #ffe9df;
+  --accent: #bd350d;
+  --muted: #605853;
+  --line: #e4ddd9;
+}
+.light .grid .card,
+.light .grid .scene {
+  --glass-surface: linear-gradient(145deg, #fffffff5, #fffaf7dc);
+  border-color: #e9dfda;
+  box-shadow:
+    inset 0 1px #fff,
+    0 6px 20px #53200b0d;
+}
+.light .grid .scene::after {
+  background-image: radial-gradient(#552a171c 1px, transparent 1px);
+}
+.light .scene.large {
+  background: #faf8f6;
+}
+.light .scene .icon,
+.light .modes,
+.light .messages article,
+.light .badge,
+.light .track {
+  background: var(--raised);
+  color: #453933;
+}
+.light .modes button,
+.light .date,
+.light nav button,
+.light .amount span,
+.light .bars > div,
+.light .rank,
+.light .icon,
+.light .round {
+  color: var(--muted);
+}
+.light .brand,
+.light .summary strong,
+.light .duration-fields input {
+  color: #201915;
+}
+.light .modes button.on {
+  background: white;
+  color: #221a15;
+  box-shadow: 0 1px 5px #47281726;
+}
+.light .round i:not(.lit) {
+  background: #d3c2b9;
+}
+.light .time {
+  --accent: #ed3905;
+}
+.light .ring svg {
+  stroke: #e7dfdb;
+}
+.light
+  :is(
+    .account,
+    .soft,
+    nav button.chosen,
+    .badge.ok,
+    .release-notice,
+    .rank em,
+    .rank b,
+    .bars .today,
+    [role="alert"],
+    .get-app
+  ) {
+  color: var(--accent);
+}
+.light .account {
+  border-color: #e6c3b6;
+}
+.light
+  :is(
+    .release-notice,
+    .badge.ok,
+    .rank[data-rank="1"],
+    nav button:hover,
+    .icon:hover,
+    .soft:hover
+  ) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.light .primary {
+  background: #ff450f;
+  color: black;
+}
+.light .primary:hover {
+  background: #ff7548;
+}
+.light input,
+.light select {
+  background: #fff;
+  border-color: #cdc3bc;
+}
+.light .track[data-state="empty"] {
+  background: radial-gradient(#b9afa6 1px, transparent 1.2px) center / 6px 6px
+    #f3efec;
+}
+.light .groupempty img {
+  filter: grayscale(1);
+}
+.light .month-grid button {
+  background: #f5f1ee;
+  color: #493d35;
+  border-color: #ebe4de;
+}
+.light .month-grid button:has(strong) {
+  background: #ffdecc;
+}
+.light .month-grid strong {
+  color: #872604;
+}
+.light .month-grid button[data-goal="true"] {
+  background: linear-gradient(145deg, #ff813e, #ff450d);
+  color: black;
+}
+.light .month-grid [data-goal="true"] strong {
+  color: inherit;
+}
+.light .month-grid button[aria-current] {
+  border-color: var(--accent);
+}
+.light .day-detail strong {
+  color: #201915;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root,
+  header,
+  nav,
+  .card,
+  .release-notice,
+  .account {
+    transition:
+      background-color 0.35s,
+      color 0.3s,
+      border-color 0.35s;
+  }
+}
+@media (min-width: 901px) and (max-width: 1140px) {
+  header nav button svg {
+    display: none;
+  }
+  header nav button {
+    padding-inline: 7px;
+  }
+  .account span {
+    max-width: 85px;
+  }
+}
+@media (max-width: 435px) {
+  .brand {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .brand img {
+    width: 24px;
+  }
+  header .wrap {
+    gap: 3px;
+  }
+  .account-actions .account {
+    padding: 0 7px;
+  }
+  .account-actions .account svg {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  header .brand img {
+    display: none;
+  }
+  .account-actions .account {
+    font-size: 12px;
+  }
+}
