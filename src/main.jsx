@@ -963,6 +963,13 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
+      <aside className="maintenance-notice" role="status">
+        <span className="maintenance-pulse" aria-hidden="true" />
+        <span>
+          <strong>Site maintenance</strong> We’re making improvements. Some
+          features may be temporarily unavailable.
+        </span>
+      </aside>
       {mobile || desktop ? <AppUpdate /> : <ReleaseNotice />}
       <header>
         <div className="wrap row">
