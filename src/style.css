@@ -1460,6 +1460,7 @@ nav button.chosen {
   display: none;
 }
 .light .bonsai {
+  opacity: 0.38;
   display: block;
   position: absolute;
   z-index: -1;
