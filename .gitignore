@@ -15,3 +15,5 @@ android/build/
 dist-android/
 *.p12
 *.jks
+
+supabase/.temp/

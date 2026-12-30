@@ -48,12 +48,10 @@ const db = initializeFirestore(app, {
     tabManager: persistentMultipleTabManager(),
   }),
 });
-export const observe = (fn) => onAuthStateChanged(auth, fn);
-export const logout = () => signOut(auth);
 export const nativeLogin = ["android", "desktop"].includes(
   import.meta.env.MODE,
 );
-export async function googleLogin(existingUser) {
+async function legacyGoogleLogin(existingUser) {
   if (nativeLogin) {
     const bridge = await import("./native-login");
     if (existingUser) {
@@ -74,20 +72,20 @@ export async function googleLogin(existingUser) {
       throw Error("Please log in again.");
     provider.setCustomParameters({ login_hint: existingUser.email });
     await linkWithPopup(existingUser, provider);
-    await refreshVerification(existingUser);
+    await legacyRefreshVerification(existingUser);
   } else {
     provider.setCustomParameters({ prompt: "select_account" });
     await signInWithPopup(auth, provider);
   }
   return true;
 }
-export const sendVerification = (user) => sendEmailVerification(user);
-export async function refreshVerification(user) {
+
+async function legacyRefreshVerification(user) {
   await reload(user);
   await getIdToken(user, true);
   return user.emailVerified;
 }
-export async function login(mode, email, password, name) {
+async function legacyLogin(mode, email, password, name) {
   if (mode === "reset") return sendPasswordResetEmail(auth, email);
   if (mode === "login")
     return signInWithEmailAndPassword(auth, email, password);
@@ -95,6 +93,44 @@ export async function login(mode, email, password, name) {
   await updateProfile(user, { displayName: name });
   await setDoc(doc(db, "users", user.uid), { name }, { merge: true });
 }
+
+export const supabaseEnabled = import.meta.env.VITE_FOCUS_AUTH === "supabase";
+const nextAuth = () => import("./supabase-auth");
+export const observe = (fn, fail) => {
+  if (!supabaseEnabled) return onAuthStateChanged(auth, fn);
+  let active = true,
+    stop;
+  nextAuth()
+    .then((module) => {
+      if (active) stop = module.observe(auth, fn, fail);
+    })
+    .catch(fail);
+  return () => {
+    active = false;
+    stop?.();
+  };
+};
+export const logout = () =>
+  supabaseEnabled ? nextAuth().then((m) => m.logout()) : signOut(auth);
+export const googleLogin = (user) =>
+  supabaseEnabled
+    ? nextAuth().then((m) => m.googleLogin(user))
+    : legacyGoogleLogin(user);
+export const sendVerification = (user) =>
+  supabaseEnabled
+    ? nextAuth().then((m) => m.sendVerification(user))
+    : sendEmailVerification(user);
+export const refreshVerification = (user) =>
+  supabaseEnabled
+    ? nextAuth().then((m) => m.refreshVerification(user))
+    : legacyRefreshVerification(user);
+export const login = (...args) =>
+  supabaseEnabled
+    ? nextAuth().then((m) => m.login(...args))
+    : legacyLogin(...args);
+export const setPassword = (pass) =>
+  nextAuth().then((m) => m.setPassword(pass));
+export const resend = (email) => nextAuth().then((m) => m.resend(email));
 export const profile = (uid, data) =>
   setDoc(doc(db, "users", uid), data, { merge: true });
 const list = (fn) => (snap) =>
