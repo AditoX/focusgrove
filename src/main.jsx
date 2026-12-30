@@ -160,8 +160,7 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Update FocusGrove for the study calendar and group chat on Android,
-        Windows and Mac
+        Update FocusGrove for bonsai light mode on Android, Windows and Mac
       </a>
       <Icon
         title="Dismiss app update"
