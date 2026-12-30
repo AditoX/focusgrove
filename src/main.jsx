@@ -282,10 +282,68 @@ function GoogleButton({ link, verify, busy, onClick }) {
   );
 }
 
+function PasswordRecovery() {
+  const [message, setMessage] = useState("");
+  const [busy, lock] = useState(false);
+  return (
+    <div className="loading">
+      <form
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const password = new FormData(event.currentTarget).get("password");
+          lock(true);
+          try {
+            await cloud.setPassword(password);
+            location.replace(location.pathname);
+          } catch (error) {
+            setMessage(error.message);
+            lock(false);
+          }
+        }}
+      >
+        <h1>Choose a new password</h1>
+        <label>
+          New password
+          <input
+            required
+            minLength="6"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+          />
+        </label>
+        <button className="primary" disabled={busy}>
+          Save password
+        </button>
+        {message && <p role="alert">{message}</p>}
+      </form>
+    </div>
+  );
+}
 function App() {
   const [pinned, setPinned] = useState(false);
   const [user, setUser] = useState(undefined);
-  useEffect(() => cloud.observe(setUser), []);
+  const [authError, setAuthError] = useState("");
+  useEffect(
+    () =>
+      cloud.observe(setUser, () =>
+        setAuthError("Could not connect to your study account."),
+      ),
+    [],
+  );
+  if (authError)
+    return (
+      <div className="loading">
+        <p role="alert">{authError}</p>
+        <button onClick={() => location.reload()}>Retry connection</button>
+      </div>
+    );
+  if (
+    user &&
+    cloud.supabaseEnabled &&
+    new URLSearchParams(location.search).has("reset-password")
+  )
+    return <PasswordRecovery />;
   if (user === undefined)
     return (
       <div className="loading">
@@ -790,7 +848,13 @@ function Dashboard({ user, pinned, setPinned }) {
       } else if (["login", "signup", "reset"].includes(modal)) {
         if (modal === "signup" && !f.name.trim())
           throw Error("Choose a display name.");
-        await cloud.login(modal, f.email.trim(), f.password, f.name?.trim());
+        const notice = await cloud.login(
+          modal,
+          f.email.trim(),
+          f.password,
+          f.name?.trim(),
+        );
+        if (typeof notice === "string") say(notice);
         if (modal === "reset") say("Check your inbox for a reset link.");
       } else if (["create", "join"].includes(modal)) {
         if (!f.value.trim()) throw Error("Enter a group name or invite code.");
@@ -814,6 +878,9 @@ function Dashboard({ user, pinned, setPinned }) {
     } catch (e) {
       err(
         {
+          email_not_confirmed:
+            "Confirm your email to sign in. You can request a fresh link below.",
+          invalid_credentials: "Check your email and password.",
           "auth/invalid-credential": "Check your email and password.",
           "auth/email-already-in-use": "This email already has an account.",
           "auth/too-many-requests": "Please wait before trying again.",
@@ -1499,6 +1566,28 @@ function Dashboard({ user, pinned, setPinned }) {
                       autoComplete="email"
                     />
                   </label>
+                  {modal === "login" && cloud.supabaseEnabled && (
+                    <button
+                      type="button"
+                      className="link"
+                      disabled={busy}
+                      onClick={async (event) => {
+                        const input = event.currentTarget.form.elements.email;
+                        if (!input.reportValidity()) return;
+                        lock(true);
+                        try {
+                          await cloud.resend(input.value.trim());
+                          say("Check your inbox for a confirmation link.");
+                        } catch (error) {
+                          err(error.message);
+                        } finally {
+                          lock(false);
+                        }
+                      }}
+                    >
+                      Resend confirmation email
+                    </button>
+                  )}
                   {modal !== "reset" && (
                     <label>
                       Password
