@@ -1,0 +1,2 @@
+11e72ed812e3b69f97b6045d757b9e586d09e71add881318de539a972f310527  FocusGrove-universal.dmg
+84c7ed4c6c3eee536bcf33fce5078766dc591b4e73ff40403dfe350d7f8363b2  FocusGrove-x64-setup.exe
