@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#163f2e" />
+    <meta name="theme-color" content="#000000" />
     <title>Download FocusGrove for Android, Windows and Mac</title>
     <meta
       name="description"
       content="Get the FocusGrove app for Android, Windows or macOS. Pin the timer, track your study hours and study with friends."
     />
-    <link rel="icon" href="/grove.svg" />
+    <link rel="icon" href="/grove-red.svg" />
     <link rel="stylesheet" href="./download.css" />
     <script type="module" src="/src/web-install.js"></script>
+    <script type="module" src="./theme.js"></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true">
@@ -22,10 +23,24 @@
     <header>
       <nav>
         <a href="/" class="brand"
-          ><img src="/grove.svg" width="36" alt="" />FocusGrove</a
-        ><a class="open" href="/"
-          >← Back to home <span aria-hidden="true">↗</span></a
+          ><img src="/grove-red.svg" width="36" alt="" />FocusGrove</a
+        ><a class="open" href="/">← <span>Back to </span>Home</a>
+        <button
+          id="theme"
+          type="button"
+          aria-label="Dark theme"
+          aria-pressed="true"
         >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+          </svg>
+        </button>
       </nav>
     </header>
     <main>
@@ -35,10 +50,10 @@
         </div>
         <h1>Download FocusGrove</h1>
         <p>
-          Sign in with Google or email to sync your study time and groups.<br
+          Track your month, compare live rankings and chat with your group.<br
             class="wide"
           />
-          To update, close FocusGrove and install the new version below.
+          To update, close FocusGrove and install the latest version.
         </p>
       </section>
       <section class="platforms" aria-label="App downloads">
@@ -50,9 +65,9 @@
             </svg>
             Android
           </h2>
-          <p>v1.0.3 · Android 8 or newer</p>
+          <p>v1.1.0 · Android 8 or newer</p>
           <div class="buttons">
-            <a download href="/releases/android-1.0.3/FocusGrove-Android.apk">
+            <a download href="/releases/android-1.1.0/FocusGrove-Android.apk">
               <svg aria-hidden="true"><use href="#down" /></svg>Download APK
             </a>
           </div>
@@ -69,9 +84,9 @@
               /></svg
             >Windows
           </h2>
-          <p>v1.3.2 · Windows 10 or 11 · 64-bit</p>
+          <p>v1.4.0 · Windows 10 or 11 · 64-bit</p>
           <div class="buttons">
-            <a download href="/releases/1.3.2/FocusGrove-x64-setup.exe"
+            <a download href="/releases/1.4.0/FocusGrove-x64-setup.exe"
               ><svg aria-hidden="true"><use href="#down" /></svg>Download
               .exe</a
             >
@@ -89,9 +104,9 @@
               /></svg
             >macOS
           </h2>
-          <p>v1.3.2 · macOS 12+ · Apple silicon and Intel</p>
+          <p>v1.4.0 · macOS 12+ · Apple silicon and Intel</p>
           <div class="buttons">
-            <a download href="/releases/1.3.2/FocusGrove-universal.dmg"
+            <a download href="/releases/1.4.0/FocusGrove-universal.dmg"
               ><svg aria-hidden="true"><use href="#down" /></svg>Download
               .dmg</a
             >

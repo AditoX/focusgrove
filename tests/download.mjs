@@ -79,10 +79,16 @@ try {
       const r = await ctx.request.get(link);
       assert.equal(r.status(), 200);
       const content = await r.body();
-      assert.ok(
-        content.length > (link.endsWith(".apk") ? 500000 : 1000000),
-        link,
-      );
+      if (link.endsWith(".apk")) {
+        assert.equal(content.readUInt32LE(), 0x04034b50);
+        for (const entry of [
+          "AndroidManifest.xml",
+          "classes.dex",
+          "assets/index.html",
+          "APK Sig Block 42",
+        ])
+          assert.ok(content.includes(entry), entry);
+      } else assert.ok(content.length > 1000000, link);
       const hash = createHash("sha256").update(content).digest("hex");
       assert.ok(sums.includes(hash + "  " + link.split("/").pop()), link);
       console.log("Verified", link, content.length);

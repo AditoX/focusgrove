@@ -4,8 +4,8 @@
 }
 body {
   margin: 0;
-  background: #f6f8f3;
-  color: #153b2b;
+  background: var(--base);
+  color: var(--ink);
   font:
     15px "Manrope Variable",
     sans-serif;
@@ -29,8 +29,8 @@ svg {
   display: none;
 }
 header {
-  background: white;
-  border-bottom: 1px solid #dfe7dc;
+  background: var(--panel);
+  border-bottom: 1px solid var(--edge);
 }
 nav,
 main {
@@ -69,32 +69,36 @@ nav a,
 .open,
 button {
   font-size: 14px;
-  background: #eaf3e7;
+  background: var(--soft);
   padding: 10px 18px;
   border: 0;
   border-radius: 24px;
   cursor: pointer;
-  color: #1d5b3d;
+  color: var(--ink);
 }
 .open:hover,
 button:hover {
-  background: #d7e9d4;
+  background: var(--edge);
 }
 main {
   padding: 28px 0 32px;
 }
 .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--edge);
   background:
-    linear-gradient(#fbfae920, #fffcdf00),
-    url("/valley.webp") center 64% / cover;
+    radial-gradient(var(--edge) 0.8px, transparent 1px) center / 9px 9px,
+    var(--base);
   text-align: center;
   border-radius: 30px;
   min-height: 355px;
-  padding: 39px 16px 100px;
+  padding: 39px 16px 140px;
 }
 .eyebrow {
   display: inline-block;
-  background: #ffffffe3;
+  background: var(--soft);
   padding: 7px 14px;
   border-radius: 40px;
   font-weight: 790;
@@ -110,26 +114,27 @@ h1 {
 p {
   margin: 0;
   line-height: 1.6;
-  color: #53685a;
+  color: var(--muted);
 }
 .hero p {
   font-size: 17px;
-  color: #1a412f;
+  color: var(--muted);
   font-weight: 620;
 }
 .platforms {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  position: relative;
   margin: -48px 28px 22px;
 }
 article,
 .browser {
-  background: white;
-  border: 1px solid #dbe5d8;
+  background: var(--panel);
+  border: 1px solid var(--edge);
   border-radius: 22px;
   padding: 25px;
-  box-shadow: 0 5px 18px #1f432007;
+  box-shadow: 0 5px 18px #00000014;
 }
 h2 {
   font-size: 24px;
@@ -157,32 +162,25 @@ article p,
 }
 .buttons a {
   height: 46px;
-  background: #185a3c;
-  color: white;
+  background: #ff420f;
+  color: black;
   flex: 1;
   justify-content: center;
   border-radius: 13px;
   font-size: 15px;
 }
 .buttons a:hover {
-  background: #28754d;
-}
-.buttons a:not(:first-child) {
-  color: #185a3c;
-  background: #e8f3e6;
-}
-.buttons a:not(:first-child):hover {
-  background: #d9ebd5;
+  background: #ff7445;
 }
 small,
 footer {
-  color: #586c60;
+  color: var(--muted);
   line-height: 1.6;
   font-size: 13px;
 }
 .browser {
   margin: 0 28px;
-  background: #e9f2e5;
+  background: var(--panel);
   box-shadow: none;
   gap: 16px;
 }
@@ -197,8 +195,8 @@ footer {
 }
 .browser button {
   flex: none;
-  background: #195c40;
-  color: white;
+  background: #ff420f;
+  color: black;
   font-family: inherit;
 }
 footer {
@@ -243,10 +241,6 @@ footer > a {
   .hero {
     min-height: 270px;
     padding-top: 22px;
-    background-image:
-      linear-gradient(#f6f8dc22, #f6f8dcd9 58%, transparent 83%),
-      url("/valley.webp");
-    background-position: center 42%;
   }
   .hero p {
     font-size: 14px;
@@ -271,5 +265,180 @@ footer > a {
   }
   main {
     padding-top: 16px;
+  }
+}
+:root {
+  color-scheme: dark;
+  --base: #000;
+  --ink: #fafafa;
+  --muted: #c2bfc4;
+  --panel: #151518;
+  --edge: #35353b;
+  --soft: #29272a;
+  --accent: #ff3200;
+}
+:root.light {
+  color-scheme: light;
+  --base: #faf8f6;
+  --ink: #201915;
+  --muted: #514844;
+  --panel: #fff;
+  --edge: #ded6d1;
+  --soft: #f0eae7;
+  --accent: #c13008;
+}
+.open {
+  margin-left: auto;
+  display: block;
+}
+#theme {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  background: var(--soft);
+  isolation: isolate;
+}
+#theme::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: 32px;
+  background: #ff450f;
+  border-radius: 50%;
+  transform: translateX(32px);
+  z-index: -1;
+}
+.light #theme::before {
+  transform: translateX(0);
+}
+#theme[aria-pressed="true"] svg:last-child,
+.light #theme svg:first-child {
+  color: black;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 62%;
+  background: url("../src/afterglow.svg") center bottom / 100% 100% no-repeat;
+  transform-origin: bottom;
+}
+.hero p {
+  max-width: 64%;
+  margin: auto;
+}
+article,
+.browser {
+  background-image: linear-gradient(
+    130deg,
+    #ffffff10,
+    transparent 38%,
+    #fa410907
+  );
+  box-shadow:
+    inset 0 1px #ffffff1c,
+    0 10px 32px #00000012;
+}
+h2 svg,
+.browser > svg {
+  color: var(--accent);
+}
+@media (max-width: 840px) {
+  .hero p {
+    max-width: 420px;
+  }
+  .hero::before {
+    height: 135px;
+  }
+  .hero {
+    padding-bottom: 106px;
+  }
+  .open span {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  nav {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .brand img {
+    width: 22px;
+  }
+  .open {
+    padding-inline: 7px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  header,
+  .hero,
+  article,
+  .browser,
+  p,
+  small,
+  .open,
+  #theme,
+  .eyebrow {
+    transition:
+      background-color 0.4s,
+      color 0.35s,
+      border-color 0.4s,
+      transform 0.3s,
+      box-shadow 0.3s;
+  }
+  #theme::before {
+    transition: transform 0.45s cubic-bezier(0.3, 1.55, 0.5, 1);
+  }
+  #theme svg {
+    transition:
+      transform 0.5s,
+      color 0.35s;
+  }
+  .light #theme svg {
+    transform: rotate(360deg);
+  }
+  .hero::before {
+    animation: rise 1.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .hero h1,
+  article {
+    animation: arrive 0.65s ease-out backwards;
+  }
+  article:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  article:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  article:hover {
+    transform: translateY(-5px);
+    border-color: #ff572488;
+    box-shadow: 0 12px 30px #ff320017;
+  }
+  .buttons a:hover svg {
+    animation: drop 0.7s ease-in-out infinite;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(55%) scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes drop {
+  50% {
+    transform: translateY(3px);
   }
 }
