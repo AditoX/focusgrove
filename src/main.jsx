@@ -446,7 +446,32 @@ function Dashboard({ user, pinned, setPinned }) {
       : timer.length;
   const countdown = clock(active ? left : length, length);
   const [autoRounds, setAutoRounds] = useState(!!prefs.autoRounds);
-  function update(t) {
+  const revision = useRef(null);
+  const writing = useRef(false);
+  const [timerReady, setTimerReady] = useState(!uid);
+  useEffect(() => {
+    if (!uid) return;
+    return cloud.watchTimer(uid, state => {
+      revision.current = state?.revision || null;
+      if (state) {
+        setTimer(store(key, state.timer));
+        if (state.prefs) setPrefs(store("prefs", state.prefs));
+        tick(Date.now());
+      }
+      setTimerReady(true);
+    }, fail);
+  }, [uid]);
+  function update(t, items = [], timerPrefs = prefs) {
+    if (uid) {
+      if (!timerReady || writing.current) return;
+      writing.current = true;
+      cloud.writeTimer(uid, revision.current, {
+        revision: crypto.randomUUID(), timer: t, prefs: timerPrefs
+      }, items).then(applied => {
+        if (!applied) say("Your timer changed on another device.");
+      }).catch(fail).finally(() => { writing.current = false; });
+      return;
+    }
     setTimer(store(key, t));
     tick(Date.now());
   }
@@ -492,13 +517,13 @@ function Dashboard({ user, pinned, setPinned }) {
       );
     const items = entries(timer, Date.now());
     if (items.length) {
-      if (uid) cloud.save(uid, items).catch(fail);
-      else setSessions(store("sessions", [...read("sessions", []), ...items]));
+      if (!uid) setSessions(store("sessions", [...read("sessions", []), ...items]));
     }
     update(
       complete
         ? { ...next({ ...timer, rounds }, prefs), rounds }
         : fresh(prefs, timer.mode, timer.round),
+      items,
     );
     say(
       timer.rest
@@ -625,11 +650,11 @@ function Dashboard({ user, pinned, setPinned }) {
       );
   }, [room?.id]);
   useEffect(() => {
-    if (running && !left) {
+    if (timerReady && running && !left) {
       finish(true);
       if (desktop) invoke("timer_done").catch(console.warn);
     }
-  }, [left, running]);
+  }, [left, running, timerReady]);
   useEffect(() => {
     if (toast) {
       let id = setTimeout(() => say(""), 3600);
@@ -836,7 +861,7 @@ function Dashboard({ user, pinned, setPinned }) {
         setPrefs(store("prefs", p));
         const enabled = f.notifications === "on";
         setNotifications(store("notifications", enabled));
-        update(fresh(p, timer.mode, 1, timer.rest));
+        update(fresh(p, timer.mode, 1, timer.rest), [], p);
       } else if (modal === "grove") {
         const label = f.habit.trim();
         if (uid) await cloud.profile(uid, { treeLabels: { [trees]: label } });
@@ -974,7 +999,7 @@ function Dashboard({ user, pinned, setPinned }) {
       </div>
       <div className="controls">
         <button
-          className="primary start"
+          className="primary start" disabled={!timerReady}
           onClick={() =>
             update(
               running

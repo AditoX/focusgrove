@@ -246,3 +246,22 @@ export const importGoal = (uid, goal) =>
     const docSnap = await tx.get(path);
     if (!docSnap.data()?.goal) tx.set(path, { goal }, { merge: true });
   });
+
+// One shared state per account. A stale device cannot finish or replace a newer interval.
+const timerDoc = uid => doc(db, "users", uid, "state", "timer");
+export function watchTimer(uid, receive, fail) {
+  return onSnapshot(timerDoc(uid), { includeMetadataChanges: true }, snap => {
+    if (snap.exists() || !snap.metadata.fromCache) receive(snap.data() || null);
+  }, fail);
+}
+export function writeTimer(uid, expected, state, items) {
+  return runTransaction(db, async tx => {
+    const ref = timerDoc(uid);
+    const current = (await tx.get(ref)).data();
+    if ((current?.revision || null) !== expected) return false;
+    for (const item of items)
+      tx.set(doc(db, "users", uid, "sessions", item.id), item);
+    tx.set(ref, state);
+    return true;
+  });
+}
