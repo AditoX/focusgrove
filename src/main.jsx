@@ -5,6 +5,7 @@ import "./style.css";
 import { bindTheme } from "./theme";
 import Landscape from "./Landscape";
 import "./studio.css";
+import Usage from "./Usage";
 import GroupList from "./GroupList";
 import MatrixTime from "./MatrixTime";
 import {
@@ -66,7 +67,7 @@ import {
   next,
 } from "./time";
 import { version as installedVersion } from "../package.json";
-import { mobile, useAppBlocking, AppBlocking, AppPicker, ScreenTimeReport } from "./android";
+import { mobile, useAppBlocking, AppBlocking, AppPicker } from "./android";
 const desktop = isTauri();
 const studio = !desktop && !mobile;
 if (studio) document.documentElement.classList.add("studio");
@@ -1059,7 +1060,7 @@ function Dashboard({ user, pinned, setPinned }) {
             <img src="/grove-red.svg" alt="" />
             <span>FocusGrove</span>
           </button>
-          <nav>
+          <nav className={mobile ? "phone-nav" : undefined}>
             {titles.map((t, i) => {
               const I = icons[i];
               return (
@@ -1132,7 +1133,7 @@ function Dashboard({ user, pinned, setPinned }) {
         </div>
       </header>
       <main className="wrap">
-        <div className="row heading">
+        <div className="row heading" style={mobile && page === 4 ? {display:"none"} : undefined}>
           <h1>
             {page ? (
               titles[page]
@@ -1245,7 +1246,7 @@ function Dashboard({ user, pinned, setPinned }) {
             <StudyCalendar sessions={all} today={today} goal={goal} />
           </>
         ) : page === 4 && mobile ? (
-          <ScreenTimeReport />
+          <Usage mobile={mobile} back={() => go(0)} />
         ) : page === 2 && rooms.length > 0 && showGroups ? (
           <GroupList
             rooms={rooms}

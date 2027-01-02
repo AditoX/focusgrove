@@ -234,34 +234,67 @@ public final class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public String screenTime() {
-            if (!FocusService.usageAllowed(MainActivity.this)) throw new SecurityException("Usage access required");
+            if (!FocusService.usageAllowed(MainActivity.this)) return "null";
+            java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+            java.time.LocalDate today = java.time.LocalDate.now(zone);
+            java.time.LocalDate first = today.minusDays(today.getDayOfWeek().getValue() - 1 + 21);
+            long start = first.atStartOfDay(zone).toInstant().toEpochMilli();
+            List<UsageStats> stats = getSystemService(UsageStatsManager.class)
+                .queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, System.currentTimeMillis());
+            if (stats == null) return "null";
+            Map<String,long[]> totals = new HashMap<>();
+            for (UsageStats row : stats) {
+                long day = java.time.Instant.ofEpochMilli(row.getFirstTimeStamp())
+                    .atZone(zone).toLocalDate().toEpochDay() - first.toEpochDay();
+                if (day < 0 || day >= 28 || row.getTotalTimeInForeground() <= 0) continue;
+                totals.computeIfAbsent(row.getPackageName(), id -> new long[28])[(int) day]
+                    += row.getTotalTimeInForeground();
+            }
+            JSONArray apps = new JSONArray();
+            Set<String> blocked = FocusService.selected(MainActivity.this);
+            SharedPreferences prefs = getSharedPreferences("focus", MODE_PRIVATE);
+            PackageManager pm = getPackageManager();
             try {
-                long now = System.currentTimeMillis(), today = java.time.LocalDate.now().toEpochDay() * 86400000L;
-                long week = today - Math.floorMod(java.time.LocalDate.now().getDayOfWeek().getValue(), 7) * 86400000L;
-                long previous = week - 7 * 86400000L;
-                UsageStatsManager manager = getSystemService(UsageStatsManager.class);
-                Map<String, UsageStats> current = manager.queryAndAggregateUsageStats(week, now);
-                Map<String, UsageStats> prior = manager.queryAndAggregateUsageStats(previous, week);
-                long thisTotal = current.values().stream().mapToLong(UsageStats::getTotalTimeInForeground).sum();
-                long lastTotal = prior.values().stream().mapToLong(UsageStats::getTotalTimeInForeground).sum();
-                JSONObject out = new JSONObject().put("thisWeek", thisTotal).put("lastWeek", lastTotal).put("change", thisTotal-lastTotal);
-                JSONArray apps = new JSONArray();
-                for (Map.Entry<String, UsageStats> entry : current.entrySet()) {
+                for (Map.Entry<String,long[]> entry : totals.entrySet()) {
                     String pkg = entry.getKey();
-                    if (pkg.equals(getPackageName()) || entry.getValue().getTotalTimeInForeground() < 60000) continue;
-                    String label;
-                    try { label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString(); }
-                    catch (PackageManager.NameNotFoundException ignored) { label = pkg; }
-                    String category = getSharedPreferences("focus", MODE_PRIVATE).getString("category:"+pkg, "");
-                    apps.put(new JSONObject().put("packageName",pkg).put("name",label).put("seconds",entry.getValue().getTotalTimeInForeground()/1000).put("kind",category.isEmpty()?"Unclassified":category));
+                    String label = pkg;
+                    String category = "Others";
+                    try {
+                        ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
+                        label = pm.getApplicationLabel(info).toString();
+                        if (info.category == ApplicationInfo.CATEGORY_PRODUCTIVITY)
+                            category = "Productive";
+                        if (info.category == ApplicationInfo.CATEGORY_GAME ||
+                            info.category == ApplicationInfo.CATEGORY_SOCIAL ||
+                            info.category == ApplicationInfo.CATEGORY_VIDEO)
+                            category = "Distracting";
+                    } catch (PackageManager.NameNotFoundException ignored) {}
+                    if (pkg.equals(getPackageName())) category = "Productive";
+                    if (blocked.contains(pkg)) category = "Distracting";
+                    category = prefs.getString("category:" + pkg, category);
+                    apps.put(new JSONObject().put("id",pkg).put("name",label)
+                        .put("days",new JSONArray(entry.getValue())).put("kind",category));
                 }
-                out.put("apps", apps); return out.toString();
+                return new JSONObject().put("first", first.toString())
+                    .put("today", today.toEpochDay() - first.toEpochDay()).put("apps",apps).toString();
             } catch (JSONException e) { throw new IllegalStateException(e); }
         }
+        @JavascriptInterface public String usageIcon(String pkg) {
+            if (!FocusService.usageAllowed(MainActivity.this)) return "";
+            try {
+                android.graphics.drawable.Drawable icon = getPackageManager().getApplicationIcon(pkg);
+                android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888);
+                icon.setBounds(0, 0, 96, 96);
+                icon.draw(new android.graphics.Canvas(bitmap));
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bytes);
+                return "data:image/png;base64," + android.util.Base64.encodeToString(bytes.toByteArray(), android.util.Base64.NO_WRAP);
+            } catch (PackageManager.NameNotFoundException ignored) { return ""; }
+        }
         @JavascriptInterface public void categorize(String pkg, String category) {
-            if (!choices().containsKey(pkg) || !("Productive".equals(category) || "Distracting".equals(category) || "Unclassified".equals(category))) return;
+            if (!FocusService.usageAllowed(MainActivity.this) || !pkg.matches("[a-zA-Z0-9_.]{1,255}") ||
+                !Arrays.asList("Productive","Distracting","Others").contains(category)) return;
             getSharedPreferences("focus", MODE_PRIVATE).edit().putString("category:"+pkg, category).apply();
-            refresh();
         }
         @JavascriptInterface public String apps() {
             return new JSONObject(choices()).toString();

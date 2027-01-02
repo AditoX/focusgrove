@@ -1,0 +1,221 @@
+.usage {
+  --tile: #19191b;
+  --chip: #242426;
+  max-width: 620px;
+  margin: 12px auto 42px;
+}
+.light .usage {
+  --tile: #fff;
+  --chip: #e6ede5;
+}
+.usage-head,
+.usage-period,
+.usage-tabs,
+.usage-filters,
+.usage-item,
+.usage-search,
+.usage-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.usage-head h1 {
+  font-size: 21px;
+  flex: 1;
+  margin-left: 12px;
+}
+.usage-head button {
+  min-height: 40px;
+  gap: 6px;
+}
+.usage-head button:last-child {
+  background: var(--tile);
+  padding: 0 14px;
+  border-radius: 30px;
+  color: var(--muted);
+}
+.usage-tabs {
+  margin: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.usage-tabs button {
+  flex: 1;
+  padding: 13px;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.usage-tabs button[aria-pressed="true"] {
+  color: inherit;
+  border-color: currentColor;
+}
+.usage-filters {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.usage-filters button {
+  background: var(--tile);
+  padding: 10px 6px;
+  flex: auto;
+  font-size: clamp(11px, 3vw, 14px);
+  gap: 3px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.usage-filters svg {
+  width: 13px;
+  height: 13px;
+}
+.usage-filters button[aria-pressed="true"] {
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.usage-period {
+  margin: 30px 0 0;
+  text-align: center;
+}
+.usage-period button {
+  width: 36px;
+  height: 44px;
+}
+.usage-period button:disabled {
+  opacity: 0.2;
+}
+.usage-period strong {
+  display: block;
+  font-size: 36px;
+  letter-spacing: -1.5px;
+}
+.usage-period span,
+.usage-change,
+.usage-legend span,
+.usage-item > span {
+  color: var(--muted);
+}
+.usage-change {
+  text-align: center;
+  font-size: 13px;
+}
+.usage-chart {
+  height: 140px;
+  position: relative;
+  margin: 32px 0 54px 40px;
+  display: flex;
+  justify-content: space-around;
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0/100% 50%;
+  border-bottom: 1px solid var(--line);
+}
+.usage-axis {
+  position: absolute;
+  right: 104%;
+  top: -8px;
+  bottom: -8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.usage-chart button {
+  height: 100%;
+  width: 10%;
+  position: relative;
+  flex-direction: column-reverse;
+  justify-content: start;
+  gap: 0;
+}
+.usage-chart button span {
+  position: absolute;
+  top: 108%;
+  font-size: 12px;
+  color: var(--muted);
+}
+.usage-chart i {
+  width: 75%;
+  transition: height 0.35s ease;
+}
+.usage-chart i:last-of-type {
+  border-radius: 6px 6px 0 0;
+}
+.usage-chart button[aria-pressed="false"] i {
+  background: var(--line) !important;
+}
+.usage-legend button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  gap: 2px 7px;
+}
+.usage-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  grid-row: span 2;
+}
+.usage-legend span {
+  font-size: 12px;
+  font-weight: 550;
+}
+.usage-legend strong {
+  font-size: 16px;
+}
+.usage-search,
+.usage-apps {
+  background: var(--tile);
+  padding: 0 15px;
+  border-radius: 16px;
+}
+.usage-search {
+  gap: 10px;
+  margin: 30px 0 12px;
+  background: var(--chip);
+}
+.usage .usage-search input {
+  background: transparent;
+  border: none;
+  padding: 0;
+  height: 52px;
+  flex: 1;
+  min-width: 0;
+}
+.usage-item {
+  padding: 15px 0;
+  gap: 14px;
+}
+.usage-item + .usage-item {
+  border-top: 1px solid var(--line);
+}
+.usage-item > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.usage-item img,
+.usage-item b {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--chip);
+  border-radius: 50%;
+}
+.usage .usage-item select {
+  display: block;
+  background: var(--tile);
+  border: 0;
+  font-size: 13px;
+  padding: 0;
+  height: 30px;
+  width: auto;
+  max-width: 100%;
+}
+.light .usage-item select {
+  filter: brightness(0.62);
+}
+@media (max-width: 540px) {
+  .phone-nav button {
+    padding-inline: 2px;
+    font-size: clamp(9px, 2.65vw, 11px);
+  }
+}
