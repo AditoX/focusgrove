@@ -1,0 +1,574 @@
+.studio.light {
+  --panel: #fffdfa;
+  --accent: #a34929;
+  --soft: #f5ebe1;
+  --line: #e6ded7;
+  --muted: #726a65;
+  color: #28262a;
+  background: #efebe6;
+}
+.studio .landscape {
+  display: none;
+}
+.studio header {
+  background: transparent;
+  border: 0;
+  position: static;
+}
+.studio .wrap {
+  width: 92%;
+  max-width: 1240px;
+}
+.studio header .wrap {
+  height: 86px;
+}
+.studio .heading {
+  margin: 12px 0 24px;
+}
+.studio .heading h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -1.7px;
+}
+.studio .sun {
+  color: #ed9163 !important;
+  fill: #ed9163 !important;
+}
+.studio.light .brand,
+.studio.light .summary strong,
+.studio.light .amount,
+.studio.light .time,
+.studio.light .icon {
+  color: #29272a;
+}
+.studio.light .brand img {
+  filter: brightness(0.22) grayscale(1);
+}
+.studio.light .date,
+.studio.light .amount span,
+.studio.light .bars > div {
+  color: #706861;
+}
+.studio.light .soft,
+.studio.light .icon:hover,
+.studio.light nav button:hover {
+  background: #f5ebe1;
+  color: #392e29;
+}
+.studio.light
+  :is(.primary, .account, .scene .start, .modes button.on, nav button.chosen) {
+  background: #27262a;
+  color: #fff;
+  border: 0;
+  box-shadow: none;
+}
+.studio.light #theme {
+  background: #fffdfa;
+  color: #544a44;
+}
+.studio.light #theme::before {
+  background: #f4bc94;
+}
+.studio.light .account svg {
+  color: #f4bc94;
+}
+.studio .account-actions {
+  gap: 14px;
+}
+.studio .get-app {
+  background: var(--panel);
+  height: 41px;
+  width: 41px;
+}
+.studio .grid::before,
+.studio .scene::after {
+  display: none;
+}
+.studio .grid {
+  gap: 20px;
+}
+.studio .grid .card,
+.studio .grid .scene:not(.large) {
+  border-radius: 28px;
+  border: none;
+  box-shadow: none;
+}
+.studio.light .grid .card {
+  background: var(--panel);
+}
+.studio .grid aside {
+  display: contents;
+}
+.studio .grid .week {
+  grid-row: 2;
+  grid-column: 1;
+}
+.studio .grid .goal {
+  grid-row: 2;
+  grid-column: 2;
+}
+.studio .groups {
+  grid-column: 1;
+  grid-row: 3;
+}
+.studio .shield {
+  grid-column: 2;
+  grid-row: 3;
+}
+.studio .grid .scene:not(.large) {
+  min-height: 390px;
+  margin: 0;
+}
+.studio .grid .compact {
+  background: #28272e;
+  color: #fffaf4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding: 23px 25px;
+  gap: 12px;
+}
+.studio .compact h2 svg,
+.studio .compact .summary,
+.studio .compact .month-grid strong {
+  display: none;
+}
+.studio .compact .icon,
+.studio .compact .link {
+  color: #fff;
+}
+.studio .compact .month-grid {
+  margin: 0;
+  gap: 6px 2px;
+}
+.studio .compact .month-grid span {
+  font-size: 11px;
+  color: #c7bfb9;
+}
+.studio .compact .month-grid button {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  justify-self: center;
+  color: #fff;
+  background: transparent;
+  font-size: 13px;
+  opacity: 1;
+}
+.studio .compact .month-grid button:disabled {
+  color: #aaa5ab;
+}
+.studio .compact .month-grid button[data-used="true"] {
+  background: #65504a;
+}
+.studio .compact .month-grid button[aria-current] {
+  outline: 1px solid #f2b293;
+  outline-offset: 1px;
+}
+.studio .compact .month-grid button:is([aria-pressed="true"], :enabled:hover) {
+  background: #f3b894;
+  color: #232226;
+}
+.studio .compact .day-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  color: #d5ced0;
+  border-top: 1px solid #ffffff24;
+  font-size: 12px;
+  margin: 0;
+  padding: 15px 0 0;
+}
+.studio .compact .day-detail strong {
+  color: #f6c4a6;
+}
+.studio.light .scene .bonsai,
+.studio.light .scene::before,
+.studio.light .scene .time svg {
+  display: none;
+}
+.studio.light .scene .landscape {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.studio.light .scene:not(.large) {
+  align-items: flex-start;
+  padding: 28px 34px;
+}
+.studio.light .timerbar {
+  padding: 0;
+  justify-content: flex-start;
+}
+.studio.light .timerbar .icon:first-child {
+  order: 1;
+  margin-left: auto;
+}
+.studio.light .timerbar .icon:last-child {
+  order: 2;
+}
+.studio.light .scene .icon,
+.studio.light .scene .modes {
+  background: #fffaf0aa;
+  color: #28262a;
+}
+.studio.light .modes button {
+  color: #55453c;
+}
+.studio.light .modes button.on {
+  color: white;
+  background: #28272c;
+}
+.studio.light .scene .time {
+  width: auto;
+  margin: 32px 0 15px;
+  line-height: 1;
+  font-size: min(15cqw, 124px);
+  font-weight: 650;
+  letter-spacing: -0.075em;
+  font-variant-numeric: tabular-nums;
+}
+.studio.light .scene .time.hours {
+  font-size: 10cqw;
+}
+.studio.light .scene .time span {
+  position: static;
+  clip-path: none;
+  overflow: visible;
+}
+.studio.light .scene .round {
+  color: #43352e;
+}
+.studio.light .scene .round i {
+  background: #fff8ea;
+}
+.studio.light .scene .round .lit {
+  background: #db6942;
+}
+.studio.light .scene .controls {
+  margin-top: 26px;
+}
+.studio.light .scene .start {
+  min-height: 50px;
+  font-size: 15px;
+  min-width: 168px;
+}
+.studio.light .scene button.growth {
+  margin: 22px 0 0;
+  background: none;
+  padding: 0;
+  color: #423530;
+}
+.studio.light .scene.large .timerbar {
+  padding: 24px;
+}
+.studio.light .scene.large .landscape {
+  opacity: 0.42;
+}
+.studio.light .track[data-state="empty"] {
+  background: repeating-linear-gradient(
+    0deg,
+    #f1eae4 0 12px,
+    #fffdfa 12px 15px
+  );
+}
+.studio.light .track[data-state="met"] div,
+.studio.light .track[data-state="partial"] div {
+  background: #eb9166;
+}
+.studio.light .track[data-state="partial"] div {
+  background: #d7bdb0;
+}
+.studio.light .ring .fill {
+  stroke: #e68458;
+}
+.studio.light .ring svg {
+  stroke: #f0e9e3;
+}
+.studio .goal .progress {
+  justify-content: space-evenly;
+  margin: 30px 0 12px;
+}
+.studio .goal .ring {
+  width: 126px;
+}
+.studio .card h2 {
+  letter-spacing: -0.65px;
+  font-size: 19px;
+}
+.studio.light .card h2 svg {
+  color: #c86640;
+}
+.studio.light .groupempty img {
+  filter: grayscale(1) sepia(0.45);
+}
+.studio.light .link {
+  color: #9a4328;
+}
+.studio.light .compact .link {
+  color: #ffc19a;
+}
+@media (min-width: 951px) {
+  .studio body {
+    padding-left: 96px;
+  }
+  .studio nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 94px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    background: var(--panel);
+    z-index: 3;
+  }
+  .studio nav button {
+    width: 54px;
+    height: 54px;
+    border-radius: 19px;
+    position: relative;
+    padding: 0;
+  }
+  .studio nav svg {
+    width: 22px;
+    height: 22px;
+  }
+  .studio nav button span {
+    position: absolute;
+    left: 60px;
+    opacity: 0;
+    background: #28272e;
+    color: white;
+    padding: 8px 13px;
+    border-radius: 12px;
+    pointer-events: none;
+    transition: 0.2s;
+  }
+  .studio nav button:is(:hover, :focus-visible) span {
+    opacity: 1;
+    translate: 5px;
+  }
+  .studio .brand img {
+    position: fixed;
+    left: 28px;
+    top: 24px;
+    z-index: 4;
+  }
+  .studio .grid {
+    grid-template-columns: minmax(0, 1.85fr) minmax(350px, 1fr);
+  }
+}
+@media (max-width: 950px) {
+  .studio .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio .grid > *:is(.scene, .week, .groups, .shield, .goal, .compact) {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .studio .grid .scene,
+  .studio .grid .week,
+  .studio .grid .groups {
+    grid-column: 1/-1;
+  }
+  .studio nav {
+    background: var(--panel);
+  }
+  .studio .grid .compact {
+    padding: 20px 12px;
+  }
+}
+@media (max-width: 760px) {
+  .studio .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .studio .grid .scene:not(.large) {
+    padding: 20px;
+    min-height: 334px;
+  }
+  .studio.light .scene .landscape {
+    object-fit: cover;
+    object-position: 61% center;
+  }
+  .studio.light .scene .time {
+    font-size: 22cqw;
+    margin: 40px 0 16px;
+  }
+  .studio.light .scene .time.hours {
+    font-size: 14cqw;
+  }
+  .studio .modes button {
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .studio .timerbar {
+    gap: 5px;
+  }
+  .studio .grid .compact {
+    padding: 22px;
+  }
+  .studio .account-actions {
+    gap: 6px;
+  }
+  .studio header .wrap {
+    height: 70px;
+  }
+  .studio .brand img {
+    width: 26px;
+  }
+  .studio .brand {
+    font-size: 17px;
+  }
+  .studio .account {
+    padding: 0 12px;
+  }
+  .studio .account svg {
+    display: none;
+  }
+  .studio .account span {
+    max-width: 65px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .studio .get-app {
+    width: 32px;
+  }
+  .studio nav button {
+    padding: 5px 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio :is(button, .get-app) {
+    transition:
+      transform 0.25s,
+      background-color 0.25s,
+      color 0.25s,
+      box-shadow 0.25s;
+  }
+  .studio :is(button, .get-app):enabled:hover,
+  .studio .get-app:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #46302e15;
+  }
+  .studio button:enabled:active {
+    transform: scale(0.94);
+  }
+  .studio .scene:hover .landscape {
+    transform: scale(1.035);
+  }
+  .studio .landscape {
+    transition: transform 1.4s ease;
+  }
+  .studio .card,
+  .studio .scene:not(.large) {
+    animation: arrive 0.45s ease backwards;
+  }
+  .studio .track {
+    transition: transform 0.25s;
+  }
+  .studio .bars > div:hover .track {
+    transform: translateY(-5px);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+.studio.light .grid .card.compact {
+  background: #28272e;
+}
+.studio.light .compact .icon {
+  color: #fff;
+}
+.studio .compact button[aria-current] {
+  box-shadow: none;
+}
+.studio .compact .day-detail b {
+  color: #fff;
+}
+.studio.light .grid .compact .month-grid button[aria-current] {
+  box-shadow: none;
+  outline-color: #f6b390;
+}
+.studio.light .round span,
+.studio.light .growth span {
+  color: #403731;
+}
+.studio.light .scene button.growth {
+  background: #fff8eea8;
+  padding: 5px 10px;
+}
+.studio .scene.large {
+  z-index: 20;
+}
+@media (max-width: 760px) {
+  .studio.light .scene .landscape {
+    object-position: 54% center;
+  }
+  .studio.light .scene .round {
+    background: #f9e6d5bb;
+    padding: 5px 9px;
+    border-radius: 18px;
+  }
+  .studio.light .scene .time {
+    font-size: 20cqw;
+  }
+  .studio .compact .month-grid {
+    gap: 5px 0;
+  }
+}
+@media (max-width: 380px) {
+  .studio .grid .scene:not(.large) {
+    padding: 14px;
+  }
+  .studio .modes button {
+    padding: 0 7px;
+  }
+  .studio .brand img {
+    display: none;
+  }
+  .studio .grid .compact {
+    padding: 17px 12px;
+  }
+}
+.studio .compact .day-detail span {
+  color: #ddd6d1;
+}
+.studio .grid .compact {
+  grid-column: 2;
+}
+@media (max-width: 950px) {
+  .studio .grid .compact {
+    grid-column: auto;
+  }
+  .studio nav {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    height: 68px;
+    justify-content: space-evenly;
+    z-index: 4;
+  }
+  .studio nav button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+  .studio body {
+    padding-bottom: 82px;
+  }
+}

@@ -11,7 +11,8 @@ function applyTheme(dark) {
 
 function restoreTheme() {
   try {
-    applyTheme(localStorage.getItem(key) !== "light");
+    const saved = localStorage.getItem(key);
+    applyTheme(saved ? saved === "dark" : ["desktop", "android"].includes(import.meta.env.MODE));
   } catch {
     applyTheme(true);
   }

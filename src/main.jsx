@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { bindTheme } from "./theme";
+import Landscape from "./Landscape";
+import "./studio.css";
 import MatrixTime from "./MatrixTime";
 import {
   Timer,
@@ -65,6 +67,8 @@ import {
 import { version as installedVersion } from "../package.json";
 import { mobile, useAppBlocking, AppBlocking, AppPicker, ScreenTimeReport } from "./android";
 const desktop = isTauri();
+const studio = !desktop && !mobile;
+if (studio) document.documentElement.classList.add("studio");
 if (import.meta.env.MODE !== "android" && import.meta.env.MODE !== "desktop")
   import("./web-install");
 const read = (key, fallback) =>
@@ -149,28 +153,6 @@ function ThemeToggle() {
       <Sun />
       <Moon />
     </button>
-  );
-}
-function ReleaseNotice() {
-  const noticeId = "android-1.3.0";
-  const [visible, setVisible] = useState(
-    () => read("hiddenDesktopNotice", "") !== noticeId,
-  );
-  if (!visible) return null;
-  return (
-    <aside className="release-notice" role="status">
-      <a href="/download/">
-        Update FocusGrove for Android to clear group chats daily at midnight IST.
-      </a>
-      <Icon
-        title="Dismiss app update"
-        icon={X}
-        fn={() => {
-          store("hiddenDesktopNotice", noticeId);
-          setVisible(false);
-        }}
-      />
-    </aside>
   );
 }
 function AppUpdate() {
@@ -950,6 +932,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const labels = uid ? (profile.treeLabels ?? {}) : guestTrees;
   const timerCard = (
     <section className={"scene " + (large ? "large" : "")}>
+      {studio && <Landscape />}
       <div
         className="bonsai"
         aria-hidden="true"
@@ -1064,12 +1047,12 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
-      {mobile || desktop ? <AppUpdate /> : <ReleaseNotice />}
+      {(mobile || desktop) && <AppUpdate />}
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>
             <img src="/grove-red.svg" alt="" />
-            FocusGrove
+            <span>FocusGrove</span>
           </button>
           <nav>
             {titles.map((t, i) => {
@@ -1077,11 +1060,11 @@ function Dashboard({ user, pinned, setPinned }) {
               return (
                 <button
                   className={page === i ? "chosen" : ""}
-                  key={t}
+                  title={t} aria-label={t} key={t}
                   onClick={() => go(i)}
                 >
                   <I />
-                  {t}
+                  <span>{t}</span>
                 </button>
               );
             })}
@@ -1158,6 +1141,7 @@ function Dashboard({ user, pinned, setPinned }) {
         {page === 0 ? (
           <div className="grid">
             {timerCard}
+            {studio && <StudyCalendar compact sessions={all} today={today} goal={goal} />}
             <aside>
               <section className="card goal">
                 <div className="row">
@@ -1815,7 +1799,7 @@ function Progress({ value, goal }) {
     </div>
   );
 }
-function StudyCalendar({ sessions, today, goal }) {
+function StudyCalendar({ sessions, today, goal, compact }) {
   const [selected, select] = useState(null);
   const current = selected ?? today;
   // Noon stays on the same calendar date in IST and UTC.
@@ -1839,7 +1823,7 @@ function StudyCalendar({ sessions, today, goal }) {
   const met = days.filter((d) => d.focus + d.pomodoro >= goal * 60).length;
   const title = date(start, { month: "long", year: "numeric" });
   return (
-    <section className="card study-calendar" aria-label="Study calendar">
+    <section className={"card study-calendar" + (compact ? " compact" : "")} aria-label="Study calendar">
       <div className="row">
         <h2>
           <CalendarDays />
@@ -1888,6 +1872,8 @@ function StudyCalendar({ sessions, today, goal }) {
               aria-current={day === today ? "date" : undefined}
               aria-pressed={day === current}
               aria-label={date(day) + ", " + duration(seconds)}
+              title={date(day) + " · " + duration(seconds)}
+              data-used={seconds > 0}
               data-goal={seconds >= goal * 60}
               onClick={() => select(day === today ? null : day)}
             >
@@ -1900,7 +1886,7 @@ function StudyCalendar({ sessions, today, goal }) {
       <div className="day-detail" aria-live="polite">
         <b>{date(current)}</b>
         <span>
-          Focus timer <strong>{duration(detail.focus)}</strong>
+          {compact ? "Focus" : "Focus timer"} <strong>{duration(detail.focus)}</strong>
         </span>
         <span>
           Pomodoro <strong>{duration(detail.pomodoro)}</strong>
