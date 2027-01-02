@@ -1,6 +1,6 @@
 {
   "name": "focusgrove",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "A study timer with invite-only groups and weekly rankings.",
   "scripts": {
     "test": "node --test tests/*.test.js",

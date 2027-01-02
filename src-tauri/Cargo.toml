@@ -1,9 +1,9 @@
 [package]
 name = "focusgrove"
-version = "1.5.0"
+version = "1.7.0"
 edition = "2021"
-description = "FocusGrove study timer and study groups"
-authors = ["FocusGrove"]
+description = "KIT study timer and study groups"
+authors = ["KIT"]
 license = "LicenseRef-Proprietary"
 
 [build-dependencies]

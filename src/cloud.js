@@ -270,3 +270,29 @@ export function writeTimer(uid, expected, state, items) {
     return true;
   });
 }
+
+// One document per exercise lets devices add sets independently.
+const workouts = uid => collection(db, "users", uid, "workouts");
+export function watchWorkouts(uid, receive, fail) {
+  return onSnapshot(workouts(uid), { includeMetadataChanges: true }, snapshot => {
+    receive(snapshot.docs.map(d => ({...d.data(), id:d.id})), snapshot.metadata);
+  }, fail);
+}
+export function saveWorkout(uid, entry) {
+  return setDoc(doc(workouts(uid), entry.id), entry);
+}
+export function removeWorkout(uid, id) {
+  // Keep only the ID so a delayed import cannot resurrect a deleted log.
+  return setDoc(doc(workouts(uid), id), {deleted:true});
+}
+export async function importWorkouts(uid, rows) {
+  for (let index = 0; index < rows.length; index += 100) {
+    const entries = rows.slice(index, index + 100);
+    await runTransaction(db, async tx => {
+      const docs = await Promise.all(entries.map(row => tx.get(doc(workouts(uid), row.id))));
+      docs.forEach((snapshot, i) => {
+        if (!snapshot.exists()) tx.set(snapshot.ref, entries[i]);
+      });
+    });
+  }
+}

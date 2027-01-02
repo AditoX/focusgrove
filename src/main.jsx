@@ -72,9 +72,9 @@ import {
 import { version as installedVersion } from "../package.json";
 import { mobile, useAppBlocking, AppBlocking, AppPicker, blockingStatus } from "./android";
 const desktop = isTauri();
-const studio = !desktop;
+
 if (mobile) document.documentElement.classList.add("android");
-if (studio) document.documentElement.classList.add("studio");
+document.documentElement.classList.add("studio");
 if (import.meta.env.MODE !== "android" && import.meta.env.MODE !== "desktop")
   import("./web-install");
 const read = (key, fallback) =>
@@ -944,7 +944,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const labels = uid ? (profile.treeLabels ?? {}) : guestTrees;
   const timerCard = (
     <section className={"scene " + (large ? "large" : "")}>
-      {studio && <Landscape />}
+      <Landscape />
       <div
         className="bonsai"
         aria-hidden="true"
@@ -1090,7 +1090,9 @@ function Dashboard({ user, pinned, setPinned }) {
                 <span>App blocking</span>
                 <strong>{blockStatus}</strong>
               </button>
-            ) : studio && (
+            ) : desktop ? (
+              <button className="shield-status" title="Open KIT in your browser for Focus Shield" aria-label="Open KIT in browser for Focus Shield" onClick={()=>invoke("open_browser").catch(()=>say("Could not open browser."))}><Shield/><span>Browser shield</span><ExternalLink/></button>
+            ) : (
               <button
                 className="shield-status"
                 data-status={shieldStatus}
@@ -1175,7 +1177,7 @@ function Dashboard({ user, pinned, setPinned }) {
         {page === 0 ? (
           <div className="grid">
             {timerCard}
-            {studio && <StudyCalendar compact sessions={all} today={today} goal={goal} />}
+            <StudyCalendar compact sessions={all} today={today} goal={goal} />
             <aside>
               <section className="card goal">
                 <div className="row">
@@ -1191,62 +1193,8 @@ function Dashboard({ user, pinned, setPinned }) {
                 </div>
                 <Progress value={dayTime} goal={goal} />
               </section>
-              {desktop ? (
-                <section className="card shield">
-                  <div className="row">
-                    <h2>
-                      <ShieldCheck />
-                      Focus shield
-                    </h2>
-                    <span className="badge">Browser only</span>
-                  </div>
-                  <p>
-                    To block distractions, start your session in Chrome or Brave
-                    with Focus Shield installed. Desktop sessions run
-                    separately.
-                  </p>
-                  <button
-                    className="soft wide"
-                    onClick={() =>
-                      invoke("open_browser").catch(() =>
-                        say("Could not open your default browser."),
-                      )
-                    }
-                  >
-                    <ExternalLink />
-                    Open in browser
-                  </button>
-                </section>
-              ) : null}
             </aside>
             <Week {...{ all, today, week, goal }} more={() => go(1)} />
-            {!studio && (
-            <section className="card groups">
-              <div className="row">
-                <h2>
-                  <Users />
-                  Study groups
-                </h2>
-                <Icon
-                  title="Open groups"
-                  icon={ChevronRight}
-                  fn={() => go(2)}
-                />
-              </div>
-              {room ? (
-                <>
-                  <h3>{room.name}</h3>
-                  <small>Live daily leaderboard · Resets at midnight IST</small>
-                  <Ranks daily rows={dailyRanked} uid={uid} />
-                  <button className="link" onClick={() => { setShowGroups(false); go(2); }}>
-                    Open group chat <ArrowRight />
-                  </button>
-                </>
-              ) : (
-                <Empty mini action={groupAction} />
-              )}
-            </section>
-            )}
           </div>
         ) : page === 1 ? (
           <>
@@ -1256,7 +1204,7 @@ function Dashboard({ user, pinned, setPinned }) {
         ) : page === 4 && mobile ? (
           <Usage mobile={mobile} back={() => go(0)} />
         ) : page === (mobile ? 5 : 4) ? (
-          <Workout key={uid || "guest"} uid={uid} />
+          <Workout today={today} key={uid || "guest"} uid={uid} />
         ) : page === 2 && rooms.length > 0 && showGroups ? (
           <GroupList
             rooms={rooms}
@@ -1299,13 +1247,11 @@ function Dashboard({ user, pinned, setPinned }) {
             </div>
             {page === 2 ? (
               <>
-                {studio && (
                   <details className="card daily-group">
                     <summary><Trophy /> Daily rankings <ChevronRight /></summary>
                     <p>Live focus time · Resets at midnight IST</p>
                     <Ranks daily rows={dailyRanked} uid={uid} />
                   </details>
-                )}
                 <Chat
                   {...{ messages, members, uid, room, fail }}
                   key={room.id}
