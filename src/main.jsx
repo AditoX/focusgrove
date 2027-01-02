@@ -1061,7 +1061,7 @@ function Dashboard({ user, pinned, setPinned }) {
               return (
                 <button
                   className={page === i ? "chosen" : ""}
-                  title={t} aria-label={t} key={t}
+                  title={t} aria-label={t} aria-current={page === i ? "page" : undefined} key={t}
                   onClick={() => go(i)}
                 >
                   <I />
@@ -1207,6 +1207,7 @@ function Dashboard({ user, pinned, setPinned }) {
               ) : null}
             </aside>
             <Week {...{ all, today, week, goal }} more={() => go(1)} />
+            {!studio && (
             <section className="card groups">
               <div className="row">
                 <h2>
@@ -1232,6 +1233,7 @@ function Dashboard({ user, pinned, setPinned }) {
                 <Empty mini action={groupAction} />
               )}
             </section>
+            )}
           </div>
         ) : page === 1 ? (
           <>
@@ -1268,6 +1270,13 @@ function Dashboard({ user, pinned, setPinned }) {
             </div>
             {page === 2 ? (
               <>
+                {studio && (
+                  <details className="card daily-group">
+                    <summary><Trophy /> Daily rankings <ChevronRight /></summary>
+                    <p>Live focus time · Resets at midnight IST</p>
+                    <Ranks daily rows={dailyRanked} uid={uid} />
+                  </details>
+                )}
                 <Chat
                   {...{ messages, members, uid, room, fail }}
                   key={room.id}
