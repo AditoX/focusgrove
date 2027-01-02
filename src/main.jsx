@@ -458,6 +458,14 @@ function Dashboard({ user, pinned, setPinned }) {
         if (state.prefs) setPrefs(store("prefs", state.prefs));
         tick(Date.now());
       }
+      // Older dashboard tabs saved running sessions only on this device.
+      // A null revision makes concurrent recovery safe across devices.
+      if (!state && timer.id && timer.started && elapsed(timer, Date.now()) < timer.left) {
+        cloud.writeTimer(uid, null, {
+          revision: crypto.randomUUID(), timer, prefs
+        }, []).catch(fail).finally(() => setTimerReady(true));
+        return;
+      }
       setTimerReady(true);
     }, fail);
   }, [uid]);
