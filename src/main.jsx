@@ -63,7 +63,7 @@ import {
   next,
 } from "./time";
 import { version as installedVersion } from "../package.json";
-import { mobile, useAppBlocking, AppBlocking, AppPicker } from "./android";
+import { mobile, useAppBlocking, AppBlocking, AppPicker, ScreenTimeReport } from "./android";
 const desktop = isTauri();
 if (import.meta.env.MODE !== "android" && import.meta.env.MODE !== "desktop")
   import("./web-install");
@@ -73,8 +73,8 @@ function store(key, value) {
   localStorage.setItem("fg:" + key, JSON.stringify(value));
   return value;
 }
-const titles = ["Focus", "Statistics", "Groups", "Leaderboard"];
-const icons = [Timer, ChartNoAxesColumn, Users, Trophy];
+const titles = ["Focus", "Statistics", "Groups", "Leaderboard", ...(mobile ? ["Screen time"] : [])];
+const icons = [Timer, ChartNoAxesColumn, Users, Trophy, ChartNoAxesColumn];
 const Icon = ({ title, icon: I, fn, cls = "" }) => (
   <button
     className={"icon " + cls}
@@ -1278,6 +1278,8 @@ function Dashboard({ user, pinned, setPinned }) {
             <Week {...{ all, today, week, goal }} />
             <StudyCalendar sessions={all} today={today} goal={goal} />
           </>
+        ) : page === 4 && mobile ? (
+          <ScreenTimeReport />
         ) : !room ? (
           <section className="card empty">
             <Empty action={groupAction} />

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Blocks, ChevronRight, Check, ListPlus } from "lucide-react";
+import { Blocks, ChevronRight, Check, ListPlus, ChartNoAxesColumn } from "lucide-react";
 
 export const mobile =
   import.meta.env.MODE === "android" ? window.FocusGroveAndroid : null;
@@ -161,4 +161,27 @@ export function AppPicker({ state, close }) {
       </button>
     </div>
   );
+}
+
+export function ScreenTimeReport() {
+  const [report, setReport] = useState(null);
+  const [error, setError] = useState("");
+  const load = () => {
+    try { setReport(JSON.parse(mobile.screenTime())); setError(""); }
+    catch { setError("Allow Usage access to view your screen-time report."); }
+  };
+  useEffect(() => { load(); }, []);
+  const hours = seconds => {
+    const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60);
+    return h ? `${h}h ${m}m` : `${m}m`;
+  };
+  return <section className="card"><h2><ChartNoAxesColumn /> Weekly screen time</h2>
+    <p>This week {hours(report?.thisWeek || 0)} · Last week {hours(report?.lastWeek || 0)}</p>
+    {report && <p>{report.change <= 0 ? "Screen time decreased " + hours(-report.change) : "Screen time increased " + hours(report.change)} from last week.</p>}
+    {error && <p role="status">{error}</p>}
+    <button className="link" onClick={load}>Refresh report</button>
+    <h3>App usage · This week</h3>
+    {report?.apps.map(app => <p key={app.packageName}>{app.name} · {hours(app.seconds)} · {app.kind}</p>)}
+    <p>App totals stay on this phone. Edit categories in Screen time settings.</p>
+  </section>;
 }

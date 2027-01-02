@@ -1,6 +1,7 @@
 package app.focusgrove.mobile;
 
 import android.app.*;
+import android.app.usage.*;
 import android.content.*;
 import android.content.pm.*;
 import android.graphics.Color;
@@ -231,6 +232,36 @@ public final class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Open FocusGrove in your browser.", Toast.LENGTH_LONG).show();
                 }
             });
+        }
+        @JavascriptInterface public String screenTime() {
+            if (!FocusService.usageAllowed(MainActivity.this)) throw new SecurityException("Usage access required");
+            try {
+                long now = System.currentTimeMillis(), today = java.time.LocalDate.now().toEpochDay() * 86400000L;
+                long week = today - Math.floorMod(java.time.LocalDate.now().getDayOfWeek().getValue(), 7) * 86400000L;
+                long previous = week - 7 * 86400000L;
+                UsageStatsManager manager = getSystemService(UsageStatsManager.class);
+                Map<String, UsageStats> current = manager.queryAndAggregateUsageStats(week, now);
+                Map<String, UsageStats> prior = manager.queryAndAggregateUsageStats(previous, week);
+                long thisTotal = current.values().stream().mapToLong(UsageStats::getTotalTimeInForeground).sum();
+                long lastTotal = prior.values().stream().mapToLong(UsageStats::getTotalTimeInForeground).sum();
+                JSONObject out = new JSONObject().put("thisWeek", thisTotal).put("lastWeek", lastTotal).put("change", thisTotal-lastTotal);
+                JSONArray apps = new JSONArray();
+                for (Map.Entry<String, UsageStats> entry : current.entrySet()) {
+                    String pkg = entry.getKey();
+                    if (pkg.equals(getPackageName()) || entry.getValue().getTotalTimeInForeground() < 60000) continue;
+                    String label;
+                    try { label = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString(); }
+                    catch (PackageManager.NameNotFoundException ignored) { label = pkg; }
+                    String category = getSharedPreferences("focus", MODE_PRIVATE).getString("category:"+pkg, "");
+                    apps.put(new JSONObject().put("packageName",pkg).put("name",label).put("seconds",entry.getValue().getTotalTimeInForeground()/1000).put("kind",category.isEmpty()?"Unclassified":category));
+                }
+                out.put("apps", apps); return out.toString();
+            } catch (JSONException e) { throw new IllegalStateException(e); }
+        }
+        @JavascriptInterface public void categorize(String pkg, String category) {
+            if (!choices().containsKey(pkg) || !("Productive".equals(category) || "Distracting".equals(category) || "Unclassified".equals(category))) return;
+            getSharedPreferences("focus", MODE_PRIVATE).edit().putString("category:"+pkg, category).apply();
+            refresh();
         }
         @JavascriptInterface public String apps() {
             return new JSONObject(choices()).toString();
