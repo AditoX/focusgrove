@@ -631,3 +631,59 @@
   transform: none;
   box-shadow: none;
 }
+
+.android.light .usage {
+  --chip: #e3d5ca;
+  --tile: var(--panel);
+}
+.android .usage-apps, .android .usage-search { border-radius: 20px; }
+.android .app-blocking .wide { margin-top: 12px; }
+.android .account-actions { gap: 8px; }
+.android .account-actions .shield-status { width: 40px; height: 40px; }
+.android .account-actions .shield-status span { display: none; }
+.android .account-actions .shield-status { position:relative; padding:0; }
+.android .shield-status strong { position:absolute; top:5px; right:4px; font-size:0; gap:0; }
+.android .heading { margin: 10px 0 18px; }
+.android .heading h1 { font-size: clamp(23px, 6.7vw, 32px); letter-spacing: -1px; }
+.android .brand span { display: inline; }
+.android .brand img { display:none; }
+.android .account { max-width: 22vw; }
+.android .account span { min-width:0; }
+@media (max-width: 950px) {
+  .android body { padding-bottom: 104px; }
+  .android .phone-nav {
+    inset: auto 10px 10px;
+    width: auto;
+    height: 72px;
+    border-radius: 26px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 26px #23140c20;
+    gap: 2px;
+  }
+  .android .phone-nav button {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    border-radius: 20px;
+    padding: 0;
+    font-size: clamp(9px, 2.5vw, 12px);
+    letter-spacing: -.2px;
+  }
+  .android .phone-nav svg { width:21px; height:21px; }
+  .android .phone-nav button.chosen svg { transform: translateY(-1px); }
+  .android .phone-nav button.chosen { background:#343236; color:#ffc4a1; }
+  .android .phone-nav button.chosen span { color:inherit; }
+}
+@media(max-width:760px) {
+  .android .grid .goal { order:1; }
+  .android .grid .compact { order:2; }
+  .android .grid .week { order:3; }
+  .android .grid .goal .progress { margin: 12px 0 0; justify-content:flex-start; gap:22px; }
+  .android .goal .ring { width:86px; }
+  .android .grid .goal { padding:18px 22px; }
+}
+@media(max-width:355px) {
+  .android .brand span { display:none; }
+  .android .brand img { display:block; }
+}

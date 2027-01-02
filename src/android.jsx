@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Blocks, ChevronRight, Check, ListPlus } from "lucide-react";
+import { ChevronRight, Check, ListPlus } from "lucide-react";
 
 export const mobile =
   import.meta.env.MODE === "android" ? window.FocusGroveAndroid : null;
@@ -26,28 +26,18 @@ export function useAppBlocking(end, signedIn) {
   return state;
 }
 
+export function blockingStatus(state, focusing) {
+  if (!state.selected.length) return "Off";
+  if (!state.usage || !state.overlay || (focusing && !state.active)) return "Check setup";
+  return focusing ? "Active" : "Ready";
+}
+
 export function AppBlocking({ state, focusing, choose }) {
   const count = state.selected.length;
   const ready = state.usage && state.overlay && count > 0;
-  const active = ready && focusing && state.active;
   return (
-    <section className="card app-blocking">
-      <div className="row">
-        <h2>
-          <Blocks /> App blocking
-        </h2>
-        <span className={ready && (!focusing || active) ? "badge ok" : "badge"}>
-          {active
-            ? "Active"
-            : !count
-              ? "Off"
-              : !ready
-                ? "Set up"
-                : focusing
-                  ? "Inactive"
-                  : "Ready"}
-        </span>
-      </div>
+    <section className="app-blocking">
+      <span className={ready ? "badge ok" : "badge"}>{blockingStatus(state, focusing)}</span>
       <p>
         {!count
           ? "Return to your timer when you open a selected app. Blocking stops on breaks."

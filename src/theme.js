@@ -12,7 +12,7 @@ function applyTheme(dark) {
 function restoreTheme() {
   try {
     const saved = localStorage.getItem(key);
-    applyTheme(saved ? saved === "dark" : ["desktop", "android"].includes(import.meta.env.MODE));
+    applyTheme(saved ? saved === "dark" : import.meta.env.MODE === "desktop");
   } catch {
     applyTheme(true);
   }

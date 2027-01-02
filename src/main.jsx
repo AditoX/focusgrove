@@ -10,6 +10,7 @@ import GroupList from "./GroupList";
 import MatrixTime from "./MatrixTime";
 import {
   Timer,
+  Smartphone,
   ChartNoAxesColumn,
   Users,
   Trophy,
@@ -67,9 +68,10 @@ import {
   next,
 } from "./time";
 import { version as installedVersion } from "../package.json";
-import { mobile, useAppBlocking, AppBlocking, AppPicker } from "./android";
+import { mobile, useAppBlocking, AppBlocking, AppPicker, blockingStatus } from "./android";
 const desktop = isTauri();
-const studio = !desktop && !mobile;
+const studio = !desktop;
+if (mobile) document.documentElement.classList.add("android");
 if (studio) document.documentElement.classList.add("studio");
 if (import.meta.env.MODE !== "android" && import.meta.env.MODE !== "desktop")
   import("./web-install");
@@ -80,7 +82,7 @@ function store(key, value) {
   return value;
 }
 const titles = ["Focus", "Statistics", "Groups", "Leaderboard", ...(mobile ? ["Screen time"] : [])];
-const icons = [Timer, ChartNoAxesColumn, Users, Trophy, ChartNoAxesColumn];
+const icons = [Timer, ChartNoAxesColumn, Users, Trophy, Smartphone];
 const Icon = ({ title, icon: I, fn, cls = "" }) => (
   <button
     className={"icon " + cls}
@@ -386,6 +388,7 @@ function Dashboard({ user, pinned, setPinned }) {
   const focusStart = timer.rest ? 0 : timer.started;
   const focusEnd = focusStart ? focusStart + timer.left * 1000 : 0;
   const blocking = useAppBlocking(focusEnd, !!uid);
+  const blockStatus = mobile && blockingStatus(blocking, !!focusEnd);
   const dailySeconds = Math.min(
     86400,
     total(sessions, today) + total(entries(timer, focusStart || now), today),
@@ -731,6 +734,7 @@ function Dashboard({ user, pinned, setPinned }) {
     leave: "Leave this group?",
     shield: "Focus shield",
     apps: "Choose apps",
+    blocking: "App blocking",
   };
   const verificationKey = "verification:" + uid;
   const [verificationSent, markSent] = useState(() =>
@@ -1076,7 +1080,15 @@ function Dashboard({ user, pinned, setPinned }) {
             })}
           </nav>
           <div className="row account-actions">
-            {studio && (
+            {mobile ? (
+              <button className="shield-status" aria-haspopup="dialog"
+                data-status={blockStatus} aria-label={"App blocking · " + blockStatus}
+                onClick={() => open("blocking")}>
+                <ShieldCheck />
+                <span>App blocking</span>
+                <strong>{blockStatus}</strong>
+              </button>
+            ) : studio && (
               <button
                 className="shield-status"
                 data-status={shieldStatus}
@@ -1177,13 +1189,7 @@ function Dashboard({ user, pinned, setPinned }) {
                 </div>
                 <Progress value={dayTime} goal={goal} />
               </section>
-              {mobile ? (
-                <AppBlocking
-                  state={blocking}
-                  focusing={!!focusEnd}
-                  choose={() => open("apps")}
-                />
-              ) : desktop ? (
+              {desktop ? (
                 <section className="card shield">
                   <div className="row">
                     <h2>
@@ -1368,8 +1374,10 @@ function Dashboard({ user, pinned, setPinned }) {
                 Discard session
               </button>
             </>
+          ) : modal === "blocking" ? (
+            <AppBlocking state={blocking} focusing={!!focusEnd} choose={() => open("apps")} />
           ) : modal === "apps" ? (
-            <AppPicker state={blocking} close={() => open("")} />
+            <AppPicker state={blocking} close={() => open("blocking")} />
           ) : modal === "shield" ? (
             <ShieldSetup shield={shield} error={shieldError} />
           ) : (
