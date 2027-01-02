@@ -1,0 +1,2 @@
+1682622cd250219e5d15d5c79f8679841831a0c08548d776ffbfe35a67b02bc0  KIT-universal.dmg
+6c13dd3ecbee6ecae97f5c605de1ded80bed054f2c3b1b213ba1aceeb88ca5d6  KIT-x64-setup.exe
