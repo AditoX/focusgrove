@@ -2,7 +2,7 @@
   "id": "/",
   "name": "KIT · Keep it together",
   "short_name": "KIT",
-  "description": "Study with a focus timer, daily goals and private groups.",
+  "description": "Track focus sessions, daily goals and workouts across devices.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
