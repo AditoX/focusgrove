@@ -24,6 +24,20 @@ service cloud.firestore {
    allow create: if request.auth != null && verified() && gid.matches('[A-Z0-9]{12}') &&
      request.resource.data.keys().hasOnly(['name','owner']) && validText(request.resource.data.name,40)
      && self(request.resource.data.owner);
+   // Same Sunday midnight IST epoch as src/time.js. Allow one minute of clock skew.
+   function plausibleScore(score) {
+     let elapsed = request.time.toMillis() - 1798309800000 + 60000;
+     let weekStart = score.week * 86400000;
+     let dayStart = score.get('day', 0) * 86400000;
+     let liveStart = score.get('focusStart', 0);
+     return score.week >= 0 && score.week % 7 == 0 &&
+       weekStart + score.seconds * 1000 <= elapsed &&
+       (!score.keys().hasAny(['day']) ||
+         (score.day >= score.week && score.day < score.week + 7 &&
+          dayStart + score.dailySeconds * 1000 <= elapsed)) &&
+       (liveStart == 0 ? score.get('focusEnd', 0) == 0 :
+         liveStart <= request.time.toMillis() + 60000);
+   }
    match /members/{uid} {
     allow read: if member(gid);
     // Older clients replace the entire member document with weekly totals.
@@ -42,7 +56,8 @@ service cloud.firestore {
       (!request.resource.data.keys().hasAny(['focusStart','focusEnd']) ||
         (request.resource.data.focusStart is int && request.resource.data.focusEnd is int &&
          request.resource.data.focusStart >= 0 && request.resource.data.focusEnd >= request.resource.data.focusStart &&
-         request.resource.data.focusEnd - request.resource.data.focusStart <= 14400000));
+         request.resource.data.focusEnd - request.resource.data.focusStart <= 14400000)) &&
+      plausibleScore(request.resource.data);
    }
    match /messages/{id} {
     function matchesCooldown(uid) {

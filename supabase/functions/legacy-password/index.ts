@@ -6,6 +6,9 @@ const headers = {
   "Cache-Control": "no-store",
 };
 Deno.serve(async (req) => {
+  // The production app uses Firebase directly. Keep migration access opt-in.
+  if (Deno.env.get("FG_AUTH_MIGRATION_ENABLED") !== "true")
+    return new Response(null, { status: 410, headers });
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST")
     return new Response(null, { status: 405, headers });
