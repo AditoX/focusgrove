@@ -152,7 +152,7 @@ function ThemeToggle() {
   );
 }
 function ReleaseNotice() {
-  const noticeId = "apps-" + installedVersion;
+  const noticeId = "android-1.2.2";
   const [visible, setVisible] = useState(
     () => read("hiddenDesktopNotice", "") !== noticeId,
   );
@@ -160,7 +160,7 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Update FocusGrove for bonsai light mode on Android, Windows and Mac
+        Update FocusGrove for Android to sync your web timer and block selected apps on your phone.
       </a>
       <Icon
         title="Dismiss app update"
@@ -1055,13 +1055,6 @@ function Dashboard({ user, pinned, setPinned }) {
   );
   return (
     <>
-      <aside className="maintenance-notice" role="status">
-        <span className="maintenance-pulse" aria-hidden="true" />
-        <span>
-          <strong>Site maintenance</strong> We’re making improvements. Some
-          features may be temporarily unavailable.
-        </span>
-      </aside>
       {mobile || desktop ? <AppUpdate /> : <ReleaseNotice />}
       <header>
         <div className="wrap row">
