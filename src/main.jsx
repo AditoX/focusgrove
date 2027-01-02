@@ -390,6 +390,36 @@ function Dashboard({ user, pinned, setPinned }) {
   const focusStart = timer.rest ? 0 : timer.started;
   const focusEnd = focusStart ? focusStart + timer.left * 1000 : 0;
   const blocking = useAppBlocking(focusEnd, !!uid);
+  const [tray,setTray] = useState(()=>read("trayAlerts",false));
+  useEffect(()=>{
+    if(desktop) invoke("background_alerts",{enabled:!!uid && notifications && tray}).catch(console.warn);
+  },[uid,notifications,tray]);
+  useEffect(()=>{
+    if(!mobile && !desktop)return;
+    const active=!!uid && notifications && (!mobile || blocking.alerts);
+    if(mobile)mobile.pushAccount(active?uid:"");
+    if(!active)return;
+    const device=read("deviceId",null)||store("deviceId",crypto.randomUUID());
+    const platform=mobile?"android":navigator.userAgent.includes("Macintosh")?"macos":"windows";
+    const version=mobile?mobile.version():installedVersion;
+    function register(){
+      const token=mobile?mobile.pushToken():"";
+      if(mobile&&!token)return;
+      cloud.registerDevice(uid,device,{platform,version,token}).catch(console.warn);
+    }
+    register();
+    if(mobile){
+      window.addEventListener("kit-token",register);
+      return ()=>window.removeEventListener("kit-token",register);
+    }
+    return cloud.watchDevice(uid,device,notice=>{
+      if(!notice || typeof notice.id!=="string" || notice.expires<Date.now() ||
+          read("notice:"+uid,"")===notice.id)return;
+      store("notice:"+uid,notice.id);
+      invoke("notify_user",{title:"KIT",body:notice.body}).catch(console.warn);
+      say(notice.body);
+    },console.warn);
+  },[uid,notifications,blocking?.alerts]);
   const blockStatus = mobile && blockingStatus(blocking, !!focusEnd);
   const dailySeconds = Math.min(
     86400,
@@ -885,6 +915,7 @@ function Dashboard({ user, pinned, setPinned }) {
         setPrefs(store("prefs", p));
         const enabled = f.notifications === "on";
         setNotifications(store("notifications", enabled));
+        if(desktop)setTray(store("trayAlerts",f.tray==="on"));
         update(fresh(p, timer.mode, 1, timer.rest), [], p);
       } else if (modal === "grove") {
         const label = f.habit.trim();
@@ -1411,6 +1442,10 @@ function Dashboard({ user, pinned, setPinned }) {
               )}
               {modal === "prefs" && (
                 <>
+                  {desktop && uid && <label className="notification-setting">
+                    Keep KIT in the tray for alerts after closing the window
+                    <select name="tray" defaultValue={tray?"on":"off"}><option value="off">Off</option><option value="on">On</option></select>
+                  </label>}
                   <label className="notification-setting">
                     <span>
                       <Bell size={18} /> Notifications

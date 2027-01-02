@@ -296,3 +296,14 @@ export async function importWorkouts(uid, rows) {
     });
   }
 }
+
+const deviceDoc = (uid,id) => doc(db,"users",uid,"kitDevices",id);
+export function registerDevice(uid,id,registration) {
+  return setDoc(deviceDoc(uid,id),{...registration,seen:serverTimestamp()},{merge:true});
+}
+export function watchDevice(uid,id,receive,fail) {
+  return onSnapshot(deviceDoc(uid,id),snapshot=>{
+    const message=snapshot.data()?.notice;
+    if(typeof message?.body==="string" && Number.isFinite(message.expires)) receive(message);
+  },fail);
+}

@@ -1,6 +1,6 @@
 [package]
 name = "focusgrove"
-version = "1.7.0"
+version = "1.8.0"
 edition = "2021"
 description = "KIT study timer and study groups"
 authors = ["KIT"]
@@ -10,7 +10,7 @@ license = "LicenseRef-Proprietary"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 open = "5"
 tiny_http = "0.12"
 tauri-plugin-notification = "2"
