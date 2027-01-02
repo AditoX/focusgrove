@@ -1203,6 +1203,11 @@ function Dashboard({ user, pinned, setPinned }) {
         </div>
       </header>
       <main className="wrap">
+        {location.hostname === "focusgrove-aditox.vercel.app" && (
+          <div className="release-notice" role="status">
+            KIT has moved to <a href="https://kit-focus.vercel.app/">kit-focus.vercel.app</a>. Your account and saved data are ready there.
+          </div>
+        )}
         {needsShieldUpdate && (
           <div className="release-notice" role="status">
             <span>Update KIT Focus Shield to 1.3.0 to block YouTube Shorts during focus.</span>
