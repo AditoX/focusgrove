@@ -11,12 +11,12 @@ fn background_alerts(enabled: bool) {
 
 #[tauri::command]
 fn open_browser() -> Result<(), String> {
-    open::that("https://focusgrove-aditox.vercel.app/").map_err(|err| err.to_string())
+    open::that("https://kit-focus.vercel.app/").map_err(|err| err.to_string())
 }
 
 #[tauri::command]
 fn open_downloads() -> Result<(), String> {
-    open::that("https://focusgrove-aditox.vercel.app/download/").map_err(|err| err.to_string())
+    open::that("https://kit-focus.vercel.app/download/").map_err(|err| err.to_string())
 }
 
 #[tauri::command]

@@ -10,7 +10,7 @@
   "incognito": "spanning",
   "content_scripts": [
     {
-      "matches": ["https://focusgrove-aditox.vercel.app/*"],
+      "matches": ["https://kit-focus.vercel.app/*"],
       "js": ["bridge.js"],
       "run_at": "document_start"
     }

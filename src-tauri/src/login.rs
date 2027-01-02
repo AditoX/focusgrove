@@ -3,7 +3,7 @@ use tiny_http::{Header, Method, Response, Server};
 
 #[tauri::command]
 pub fn account_browser() -> Result<(), String> {
-    open::that("https://focusgrove-aditox.vercel.app/#verify-email").map_err(|e| e.to_string())
+    open::that("https://kit-focus.vercel.app/#verify-email").map_err(|e| e.to_string())
 }
 
 #[tauri::command]

@@ -172,7 +172,7 @@ function AppUpdate() {
       pending = true;
       try {
         const response = await fetch(
-          "https://focusgrove-aditox.vercel.app/" + platform + "-release.json",
+          "https://kit-focus.vercel.app/" + platform + "-release.json",
           { cache: "no-store" },
         );
         if (!response.ok) return;
@@ -877,7 +877,7 @@ function Dashboard({ user, pinned, setPinned }) {
             "auth/network-request-failed":
               "Check your connection and try again.",
             "auth/unauthorized-domain":
-              "Open focusgrove-aditox.vercel.app to use Google.",
+              "Open kit-focus.vercel.app to use Google.",
           }[e.code] ||
             (e.code
               ? "Could not complete this request. Please try again."

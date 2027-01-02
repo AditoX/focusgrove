@@ -1,6 +1,6 @@
 # FocusGrove
 
-[Open FocusGrove](https://focusgrove-aditox.vercel.app) · [Firebase console](https://console.firebase.google.com/project/focusgrove-aditox/overview)
+[Open FocusGrove](https://kit-focus.vercel.app) · [Firebase console](https://console.firebase.google.com/project/focusgrove-aditox/overview)
 
 FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The dashboard works as a guest. Signing in imports guest sessions and uses the guest target if the account has no existing target. Use a separate browser profile on a shared device because Firestore caches data on disk.
 
@@ -14,7 +14,7 @@ FocusGrove uses React, Vite, Firebase Authentication and Cloud Firestore. The da
 
 ## Desktop downloads
 
-[Download FocusGrove](https://focusgrove-aditox.vercel.app/download/) for Android, Windows x64 or macOS on Intel or Apple silicon. Windows installers are unsigned. The Mac app is ad hoc signed and has no Apple notarization. Use the web version if the operating system blocks installation.
+[Download FocusGrove](https://kit-focus.vercel.app/download/) for Android, Windows x64 or macOS on Intel or Apple silicon. Windows installers are unsigned. The Mac app is ad hoc signed and has no Apple notarization. Use the web version if the operating system blocks installation.
 
 The Tauri app bundles the interface, timer and artwork. Use the pin in the header to keep the window on top. The app requests attention when a timer completes in the background. Your active countdown, guest sessions and timer settings stay on that device. Sign in with the same email to sync saved sessions, your profile, daily target and study groups. Internet access is required for authentication and live updates.
 
@@ -26,7 +26,7 @@ Download the ZIP in Focus shield. Extract it, enable developer mode on the exten
 
 Focus Shield blocks Instagram during focus and can close new Incognito or Private windows. It also checks domains against a bundled HaGeZi blocklist, distributed with its license in extension/LIST-LICENSE.txt. Other websites, including WhatsApp and YouTube, stay accessible. Domain lists can miss or misclassify sites. It checks tab URLs locally to redirect attention from existing tabs. It cannot filter content within allowed domains, other browser profiles, mobile apps or other devices. Pauses and breaks release the filter. If the site closes, the scheduled end still releases it. This is voluntary focus support.
 
-Brave Tor needs [separate administrator setup](https://focusgrove-aditox.vercel.app/brave.html) and a browser restart. This policy affects the device independently of the timer.
+Brave Tor needs [separate administrator setup](https://kit-focus.vercel.app/brave.html) and a browser restart. This policy affects the device independently of the timer.
 
 ## Development
 

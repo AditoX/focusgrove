@@ -18,7 +18,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const fixture = "http://127.0.0.1:" + server.address().port;
-const home = "https://focusgrove-aditox.vercel.app/";
+const home = "https://kit-focus.vercel.app/";
 try {
   const page = await browser.newPage();
   await page.route(home, (r) =>
@@ -57,7 +57,7 @@ try {
           action: { type: "block" },
           condition: {
             resourceTypes: ["main_frame"],
-            excludedRequestDomains: ["focusgrove-aditox.vercel.app"],
+            excludedRequestDomains: ["kit-focus.vercel.app"],
           },
         },
       ],

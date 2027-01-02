@@ -76,7 +76,7 @@ public final class MainActivity extends Activity {
             if (!HOST.equals(uri.getHost())) {
                 return !r.isForMainFrame() && uri.getHost() != null &&
                     (uri.getHost().endsWith(".googleapis.com") ||
-                     "https://focusgrove-aditox.vercel.app/android-release.json".equals(uri.toString())) ? null : denied();
+                     "https://kit-focus.vercel.app/android-release.json".equals(uri.toString())) ? null : denied();
             }
             String path = uri.getPath();
             if (path == null || path.contains("..") || !path.startsWith("/")) return denied();
@@ -92,7 +92,7 @@ public final class MainActivity extends Activity {
             }
             Map<String,String> headers = new HashMap<>();
             headers.put("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
-                "img-src 'self' data:; font-src 'self' data:; connect-src https://*.googleapis.com https://focusgrove-aditox.vercel.app/android-release.json; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+                "img-src 'self' data:; font-src 'self' data:; connect-src https://*.googleapis.com https://kit-focus.vercel.app/android-release.json; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
             headers.put("Cache-Control", "no-store");
             try {
                 return new WebResourceResponse(mime, null, 200, "OK", headers, getAssets().open(path.substring(1)));
@@ -225,7 +225,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void downloads() {
             runOnUiThread(() -> {
                 if (!visible) return;
-                try { browse("https://focusgrove-aditox.vercel.app/download/"); }
+                try { browse("https://kit-focus.vercel.app/download/"); }
                 catch (ActivityNotFoundException e) {
                     Toast.makeText(MainActivity.this, "Open KIT in your browser.", Toast.LENGTH_LONG).show();
                 }
@@ -239,7 +239,7 @@ public final class MainActivity extends Activity {
                 NotificationManager.IMPORTANCE_DEFAULT));
             if (manager.getNotificationChannel("updates").getImportance() == NotificationManager.IMPORTANCE_NONE)
                 return false;
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://focusgrove-aditox.vercel.app/download/"));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://kit-focus.vercel.app/download/"));
             manager.notify(3, new Notification.Builder(MainActivity.this, "updates")
                 .setSmallIcon(R.drawable.timer).setAutoCancel(true)
                 .setContentTitle("KIT update available")
@@ -254,7 +254,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void accountBrowser() {
             runOnUiThread(() -> {
                 if (!visible) return;
-                try { browse("https://focusgrove-aditox.vercel.app/#verify-email"); }
+                try { browse("https://kit-focus.vercel.app/#verify-email"); }
                 catch (ActivityNotFoundException e) {
                     Toast.makeText(MainActivity.this, "Open KIT in your browser.", Toast.LENGTH_LONG).show();
                 }

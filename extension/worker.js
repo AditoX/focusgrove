@@ -1,4 +1,4 @@
-const home = "https://focusgrove-aditox.vercel.app";
+const home = "https://kit-focus.vercel.app";
 const instagram = ["instagram.com", "cdninstagram.com", "instagr.am", "ig.me"];
 const rules = [
   {

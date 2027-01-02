@@ -13,7 +13,7 @@ import config from "./supabase.json";
 import firebaseConfig from "./firebase.json";
 
 const sb = createClient(config.url, config.key);
-const webUrl = "https://focusgrove-aditox.vercel.app";
+const webUrl = "https://kit-focus.vercel.app";
 export const nativeLogin = ["desktop", "android"].includes(
   import.meta.env.MODE,
 );

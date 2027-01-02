@@ -21,7 +21,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: asset: http://asset.localhost; connect-src 'self' https://focusgrove-aditox.vercel.app ipc: http://ipc.localhost https://*.googleapis.com https://*.firebaseio.com https://focusgrove-aditox.firebaseapp.com; frame-src https://focusgrove-aditox.firebaseapp.com"
+      "csp": "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: asset: http://asset.localhost; connect-src 'self' https://kit-focus.vercel.app ipc: http://ipc.localhost https://*.googleapis.com https://*.firebaseio.com https://focusgrove-aditox.firebaseapp.com; frame-src https://focusgrove-aditox.firebaseapp.com"
     }
   },
   "bundle": {
