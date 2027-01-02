@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.focusgrove.mobile" android:versionCode="12" android:versionName="1.4.0">
+    package="app.focusgrove.mobile" android:versionCode="13" android:versionName="1.5.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
@@ -17,7 +17,7 @@
             <category android:name="android.intent.category.HOME"/>
         </intent>
     </queries>
-    <application android:label="FocusGrove" android:icon="@drawable/grove"
+    <application android:label="KIT" android:icon="@drawable/grove"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:launchMode="singleTask"

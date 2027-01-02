@@ -71,9 +71,9 @@ public final class FocusService extends Service {
         elapsedDeadline = SystemClock.elapsedRealtime() + Math.min(14400000L, deadline - now);
         apps = selected(this);
         Notification.Builder note = notification(this, true).setOngoing(true)
-            .setContentTitle("FocusGrove · App blocking on").setContentText("Open your timer to pause")
+            .setContentTitle("KIT · App blocking on").setContentText("Open your timer to pause")
             .setWhen(deadline).setUsesChronometer(true).setChronometerCountDown(true);
-        if (deadline <= now) note.setContentTitle("FocusGrove · Timer sync ready").setContentText("Waiting for a focus session").setUsesChronometer(false).setShowWhen(false);
+        if (deadline <= now) note.setContentTitle("KIT · Timer sync ready").setContentText("Waiting for a focus session").setUsesChronometer(false).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 31)
             note.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         startForeground(1, note.build());
@@ -133,7 +133,7 @@ public final class FocusService extends Service {
     private void showReminder() {
         handled = true;
         TextView message = new TextView(this);
-        message.setText("Focus session in progress\nBack to FocusGrove  →");
+        message.setText("Focus session in progress\nBack to KIT  →");
         message.setGravity(Gravity.CENTER);
         message.setTextColor(0xfff6f8f3);
         message.setTextSize(18);

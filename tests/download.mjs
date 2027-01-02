@@ -12,7 +12,7 @@ try {
   page.setDefaultTimeout(12000);
   await page.goto(host);
   await page.getByText("Start focus").waitFor();
-  const link = page.getByRole("link", { name: "Download FocusGrove" });
+  const link = page.getByRole("link", { name: "Download KIT" });
   for (const width of [1350, 1031, 930, 901, 750, 390, 320]) {
     await page.setViewportSize({ width, height: 920 });
     assert.ok(
@@ -23,7 +23,7 @@ try {
     );
   }
   await link.click();
-  await page.getByRole("heading", { name: "Download FocusGrove" }).waitFor();
+  await page.getByRole("heading", { name: "Download KIT" }).waitFor();
   for (const width of [1350, 1024, 855, 750, 390, 320]) {
     await page.setViewportSize({ width, height: 920 });
     assert.ok(

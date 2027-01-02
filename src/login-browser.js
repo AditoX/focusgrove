@@ -39,7 +39,7 @@ cancel.onclick = async () => {
   try {
     await send("cancel");
   } catch {}
-  finish("Sign-in cancelled. Return to FocusGrove.");
+  finish("Sign-in cancelled. Return to KIT.");
 };
 login.onclick = async () => {
   login.disabled = cancel.disabled = true;
@@ -54,7 +54,7 @@ login.onclick = async () => {
       }),
     );
     finish(
-      "Return to FocusGrove to finish signing in. You can close this tab.",
+      "Return to KIT to finish signing in. You can close this tab.",
     );
   } catch (e) {
     if (
@@ -62,10 +62,10 @@ login.onclick = async () => {
       e.code === "auth/popup-blocked"
     ) {
       message.textContent =
-        "Allow pop-ups and try again, or cancel to return to FocusGrove.";
+        "Allow pop-ups and try again, or cancel to return to KIT.";
     } else {
       await send("cancel").catch(() => {});
-      finish("Sign-in could not finish. Return to FocusGrove and try again.");
+      finish("Sign-in could not finish. Return to KIT and try again.");
     }
   } finally {
     await signOut(auth);

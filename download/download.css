@@ -279,12 +279,12 @@ footer > a {
 }
 :root.light {
   color-scheme: light;
-  --base: #f6f8f3;
-  --ink: #163f2e;
-  --muted: #506559;
-  --panel: #fff;
-  --edge: #dbe6da;
-  --soft: #e9f3e7;
+  --base: #efebe6;
+  --ink: #25342c;
+  --muted: #625e58;
+  --panel: #fffdfa;
+  --edge: #d7ccc2;
+  --soft: #e3d5ca;
   --accent: #205d42;
 }
 .open {
@@ -406,43 +406,13 @@ h2 svg,
     transform: translateY(3px);
   }
 }
-.light .hero {
-  background: #f6f8f3 url("../src/ink-lake.webp") center bottom/100% 100%
-    no-repeat;
-}
-.light .hero::before {
-  width: 22%;
-  height: 53%;
-  left: 1%;
-  bottom: 13%;
-  background: url("../src/bonsai.webp") center bottom/contain no-repeat;
-}
-.light .buttons a,
-.light .browser button {
-  background: #205d42;
-  color: white;
-}
-.light .buttons a:hover {
-  background: #163f2e;
-}
-.light article:hover {
-  border-color: #205d42;
-  box-shadow: 0 12px 30px #163f2e12;
-}
-.light article,
-.light .browser {
-  background-image: none;
-}
-.light .eyebrow {
-  background: #ffbe38;
-}
-@media (max-width: 840px) {
-  .light .hero::before {
-    height: 26%;
-    bottom: 10%;
-  }
-  .light .hero {
-    background-size: 100% 65%;
-    background-color: #faf8ef;
-  }
-}
+.light .hero { background: linear-gradient(115deg,#f6e5d6,#ebcebb); }
+.light .hero::before { background: none; }
+.light .buttons a, .light .browser button { background:#28272e; color:white; }
+.light .buttons a:hover { background:#55453c; }
+.light article:hover { border-color:#d7bdb0; box-shadow:0 12px 30px #46302e18; }
+.light .eyebrow, .light #theme { background:#fffdfa; }
+.light #theme::before { background:#f4bc94; }
+.light .hero canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 35%; z-index:-2; }
+.light .hero::before { inset:0; height:100%; background:linear-gradient(90deg,#f6e5d699,#f6e5d6ea 45%,#f6e5d6cc 65%,transparent); animation:none; }
+:root:not(.light) .hero canvas { display:none; }

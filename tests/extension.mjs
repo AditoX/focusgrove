@@ -68,6 +68,10 @@ try {
   const checkRules = async (enabled) => {
     const matches = await worker.evaluate(async () => {
       const dnr = chrome.declarativeNetRequest;
+      const shorts = await dnr.testMatchOutcome({
+        url: "https://www.youtube.com/shorts/test",
+        type: "main_frame",
+      });
       const rows = await (
         await fetch(chrome.runtime.getURL("adult-rules.json"))
       ).json();
@@ -92,9 +96,9 @@ try {
         });
         results.push(matchedRules.length > 0);
       }
-      return results;
+      return { hosts: results, shorts: shorts.matchedRules.length > 0 };
     });
-    assert.deepEqual(matches, [
+    assert.deepEqual(matches.hosts, [
       false,
       false,
       false,
@@ -104,6 +108,7 @@ try {
       enabled,
       enabled,
     ]);
+    assert.equal(matches.shorts, enabled);
   };
   await checkRules(true);
   assert.equal(

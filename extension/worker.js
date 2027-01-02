@@ -18,10 +18,22 @@ const rules = [
       ],
     },
   },
+  {
+    id: 4,
+    action: { type: "block" },
+    condition: {
+      regexFilter: "^https?://([^/]+\\.)?youtube\\.com/shorts(/|\\?|$)",
+      resourceTypes: ["main_frame", "sub_frame"],
+    },
+  },
 ];
 // Use the same local rules for previously loaded and service-worker cached pages.
 let blockedHosts;
-async function blocked(host) {
+async function blocked(host, url) {
+  try {
+    const parsed = new URL(url);
+    if ((parsed.hostname === "youtube.com" || parsed.hostname.endsWith(".youtube.com")) && /^\/shorts(?:\/|$)/.test(parsed.pathname)) return true;
+  } catch {}
   if (!blockedHosts)
     blockedHosts = fetch(chrome.runtime.getURL("adult-rules.json"))
       .then((r) => r.json())
@@ -49,11 +61,12 @@ const matches = (installed, enabled) =>
         installed.some(
           (current) =>
             current.id === rule.id &&
-            current.action.type === "block" &&
-            Object.entries(rule.condition).every(
-              ([key, values]) =>
-                values.length === current.condition[key]?.length &&
-                values.every((value) => current.condition[key].includes(value)),
+            current.action.type === rule.action.type &&
+            Object.entries(rule.condition).every(([key, values]) =>
+              Array.isArray(values)
+                ? values.length === current.condition[key]?.length &&
+                  values.every((value) => current.condition[key].includes(value))
+                : values === current.condition[key],
             ),
         ),
       )
@@ -67,7 +80,7 @@ async function sync(until) {
   if (!matches(await dnr.getDynamicRules(), enabled)) {
     await dnr.updateDynamicRules({
       // Also remove the blanket rule left by versions 1.0 and 1.1.
-      removeRuleIds: [1, 2, 3],
+      removeRuleIds: [1, 2, 3, 4],
       addRules: enabled ? rules : [],
     });
     if (!matches(await dnr.getDynamicRules(), enabled))
@@ -137,7 +150,7 @@ async function checkWindow(windowId) {
     const [tab] = await chrome.tabs.query({ active: true, windowId });
     if (!tab?.url?.match(/^https?:\/\//)) return;
     const host = new URL(tab.url).hostname.replace(/\.$/, "");
-    if (!(await blocked(host))) return;
+    if (!(await blocked(host, tab.url))) return;
     const [timer] = await chrome.tabs.query({ url: home + "/*", windowId });
     if (timer) await chrome.tabs.update(timer.id, { active: true });
     else await chrome.tabs.create({ windowId, url: home });
@@ -155,6 +168,10 @@ async function checkActiveTabs() {
 chrome.tabs.onActivated.addListener(({ windowId }) => checkWindow(windowId));
 chrome.windows.onFocusChanged.addListener(checkWindow);
 chrome.tabs.onUpdated.addListener((_id, change, tab) => {
+  if (tab.url?.startsWith(chrome.runtime.getURL("blocked.html"))) {
+    chrome.tabs.update(tab.id, { url: home + "/?focus-blocked=shorts" });
+    return;
+  }
   if (tab.active && (change.url || change.status === "complete"))
     checkWindow(tab.windowId);
 });

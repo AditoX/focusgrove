@@ -6,6 +6,7 @@ import { bindTheme } from "./theme";
 import Landscape from "./Landscape";
 import "./studio.css";
 import Usage from "./Usage";
+import Workout from "./Workout";
 import GroupList from "./GroupList";
 import MatrixTime from "./MatrixTime";
 import {
@@ -45,6 +46,7 @@ import {
   ExternalLink,
   UserRound,
   Bell,
+  Dumbbell,
 } from "lucide-react";
 import { isTauri, invoke } from "@tauri-apps/api/core";
 import * as cloud from "./cloud";
@@ -81,8 +83,8 @@ function store(key, value) {
   localStorage.setItem("fg:" + key, JSON.stringify(value));
   return value;
 }
-const titles = ["Focus", "Statistics", "Groups", "Leaderboard", ...(mobile ? ["Screen time"] : [])];
-const icons = [Timer, ChartNoAxesColumn, Users, Trophy, Smartphone];
+const titles = ["Focus", "Statistics", "Groups", "Leaderboard", ...(mobile ? ["Screen time", "Workout"] : ["Workout"])];
+const icons = [Timer, ChartNoAxesColumn, Users, Trophy, ...(mobile ? [Smartphone, Dumbbell] : [Dumbbell])];
 const Icon = ({ title, icon: I, fn, cls = "" }) => (
   <button
     className={"icon " + cls}
@@ -190,8 +192,8 @@ function AppUpdate() {
             if (!mobile.updateNotice(version)) return;
           } else
             await invoke("notify_user", {
-              title: "FocusGrove update available",
-              body: "Open FocusGrove to download version " + version + ".",
+              title: "KIT update available",
+              body: "Open KIT to download version " + version + ".",
             });
           store("announcedRelease", version);
         }
@@ -212,7 +214,7 @@ function AppUpdate() {
   return (
     release && (
       <div className="release-notice" role="status">
-        FocusGrove {release} is available
+        KIT {release} is available
         <button
           className="link"
           onClick={() =>
@@ -333,7 +335,7 @@ function App() {
   if (user === undefined)
     return (
       <div className="loading">
-        <img src="/grove-red.svg" width="54" alt="Loading FocusGrove" />
+        <img src="/kit.svg" width="54" alt="Loading KIT" />
       </div>
     );
   return (
@@ -664,7 +666,7 @@ function Dashboard({ user, pinned, setPinned }) {
   }, [modal]);
   useEffect(() => {
     document.title =
-      (running ? countdown + " · " : "") + "FocusGrove · " + titles[page];
+      (running ? countdown + " · " : "") + "KIT · " + titles[page];
   }, [countdown, running, page]);
   useEffect(() => {
     if (mobile || desktop) return;
@@ -804,7 +806,7 @@ function Dashboard({ user, pinned, setPinned }) {
       ) {
         err(
           {
-            "auth/popup-blocked": "Allow pop-ups for FocusGrove and try again.",
+            "auth/popup-blocked": "Allow pop-ups for KIT and try again.",
             "auth/account-exists-with-different-credential":
               "Log in with your original method, then link Google in Your account.",
             "auth/credential-already-in-use":
@@ -1061,8 +1063,8 @@ function Dashboard({ user, pinned, setPinned }) {
       <header>
         <div className="wrap row">
           <button className="brand" onClick={() => go(0)}>
-            <img src="/grove-red.svg" alt="" />
-            <span>FocusGrove</span>
+            <img src="/kit.svg" alt="" />
+            <span>KIT</span>
           </button>
           <nav className={mobile ? "phone-nav" : undefined}>
             {titles.map((t, i) => {
@@ -1107,8 +1109,8 @@ function Dashboard({ user, pinned, setPinned }) {
               <a
                 className="icon get-app"
                 href="/download/"
-                title="Download FocusGrove"
-                aria-label="Download FocusGrove"
+                title="Download KIT"
+                aria-label="Download KIT"
               >
                 <Download />
               </a>
@@ -1253,6 +1255,8 @@ function Dashboard({ user, pinned, setPinned }) {
           </>
         ) : page === 4 && mobile ? (
           <Usage mobile={mobile} back={() => go(0)} />
+        ) : page === (mobile ? 5 : 4) ? (
+          <Workout key={uid || "guest"} uid={uid} />
         ) : page === 2 && rooms.length > 0 && showGroups ? (
           <GroupList
             rooms={rooms}
@@ -1527,7 +1531,7 @@ function Dashboard({ user, pinned, setPinned }) {
                   </label>
                   {autoRounds && (
                     <p>
-                      FocusGrove calculates the number of sessions using your
+                      KIT calculates the number of sessions using your
                       Pomodoro duration and shortens the last session to fit.
                       Once you reach your goal, extra sessions use the full
                       duration.
@@ -1564,7 +1568,7 @@ function Dashboard({ user, pinned, setPinned }) {
                       {cloud.nativeLogin && (
                         <p role="status">
                           {busy
-                            ? "Finish signing in in your browser, then return to FocusGrove."
+                            ? "Finish signing in in your browser, then return to KIT."
                             : "Google sign-in opens your device’s browser."}
                         </p>
                       )}
@@ -2125,7 +2129,7 @@ function ShieldSetup({ shield, error }) {
   return (
     <>
       <p>
-        During focus, the desktop extension blocks Instagram. With permission,
+        During focus, the desktop extension blocks Instagram and YouTube Shorts. With permission,
         it also closes new Incognito or Private windows. WhatsApp and YouTube
         stay available. Pausing or taking a break lifts the filter.
       </p>
@@ -2137,7 +2141,7 @@ function ShieldSetup({ shield, error }) {
         </p>
       ) : (
         <>
-          <a className="primary wide" href="/focus-shield.zip?v=1.2.1" download>
+          <a className="primary wide" href="/focus-shield.zip?v=1.3.0" download>
             <Download />
             Download extension
           </a>
@@ -2145,7 +2149,7 @@ function ShieldSetup({ shield, error }) {
             Extract the ZIP. In Brave or Chrome, open Extensions and enable
             Developer mode. For a new install, choose Load unpacked and select
             the folder with manifest.json. To update, replace the files in the
-            existing folder and click Reload on FocusGrove Shield. Then refresh
+            existing folder and click Reload on KIT Shield. Then refresh
             this page.
           </p>
         </>

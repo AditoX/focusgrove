@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 
-function paint(canvas) {
+export function paint(canvas) {
   const ctx = canvas.getContext("2d");
   let seed = 28;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

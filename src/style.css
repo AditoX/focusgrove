@@ -1261,19 +1261,19 @@ nav button.chosen {
 
 :root.light {
   color-scheme: light;
-  color: #163f2e;
-  background: #f6f8f3;
-  --panel: #fff;
-  --raised: #e9f3e7;
-  --soft: #e9f3e7;
+  color: #25342c;
+  background: #edeee9;
+  --panel: #fffdfa;
+  --raised: #e3d5ca;
+  --soft: #e3d5ca;
   --accent: #205d42;
-  --muted: #506559;
-  --line: #dbe6da;
+  --muted: #625e58;
+  --line: #d7ccc2;
 }
 .light .grid .card,
 .light .grid .scene {
-  --glass-surface: linear-gradient(145deg, #fffffff5, #f6f8f3ed);
-  border-color: #dbe6da;
+  --glass-surface: linear-gradient(145deg, #fffdfaf5, #edeee9ed);
+  border-color: #d7ccc2;
   box-shadow:
     inset 0 1px #fff,
     0 6px 20px #163f2e0d;
@@ -1282,7 +1282,7 @@ nav button.chosen {
   background-image: radial-gradient(#552a171c 1px, transparent 1px);
 }
 .light .scene.large {
-  background: #f6f8f3;
+  background: #edeee9;
 }
 .light .scene .icon,
 .light .modes,
@@ -1364,8 +1364,8 @@ nav button.chosen {
   border-color: #cadfcb;
 }
 .light .track[data-state="empty"] {
-  background: radial-gradient(#b1cbb9 1px, transparent 1.2px) center / 6px 6px
-    #e9f3e7;
+  background: radial-gradient(#c8b7a9 1px, transparent 1.2px) center / 6px 6px
+    #f7f5f1;
 }
 .light .groupempty img {
   filter: grayscale(1);
@@ -1382,8 +1382,8 @@ nav button.chosen {
   color: #205d42;
 }
 .light .month-grid button[data-goal="true"] {
-  background: linear-gradient(145deg, #ffda7b, #ff450d);
-  color: #163f2e;
+  background: #d7bdb0;
+  color: #25342c;
 }
 .light .month-grid [data-goal="true"] strong {
   color: inherit;

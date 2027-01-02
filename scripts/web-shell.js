@@ -10,7 +10,7 @@ export function webShell() {
       const files = [
         "/",
         "/app/",
-        "/grove.svg",
+        "/kit.svg",
         "/camp.svg",
         "/grove-red.svg",
         "/icon-192.png",

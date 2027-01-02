@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import "./usage.css";
 const categories = ["Distracting", "Productive", "Others"];
-const colors = ["#ff922a", "#8bd467", "#98989d"];
+const colors = ["var(--usage-distracting)", "var(--usage-productive)", "var(--usage-other)"];
 function duration(ms) {
   const mins = Math.floor(ms / 60000);
   if (!mins) return ms ? "<1m" : "0m";
@@ -220,6 +220,7 @@ export default function Usage({ mobile, back }) {
                 style={{
                   height: v / (scale * 36000) + "%",
                   backgroundColor: colors[k],
+                  bottom: values.slice(0, k).reduce((n, x) => n + x, 0) / (scale * 36000) + "%",
                 }}
               />
             ))}

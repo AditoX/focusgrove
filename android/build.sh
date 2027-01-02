@@ -10,7 +10,7 @@ npm run build:android
 rm -rf "$out"
 mkdir -p "$out"/{classes,gen,dex,res/drawable-xxxhdpi}
 cp -r android/res/. "$out/res/"
-cp public/icon-192.png "$out/res/drawable-xxxhdpi/grove.png"
+cp android/kit-icon-192.png "$out/res/drawable-xxxhdpi/grove.png"
 aapt2 compile --dir "$out/res" -o "$out/res.zip"
 aapt2 link -I "$platform" --manifest android/AndroidManifest.xml --java "$out/gen" \
   -o "$out/app.apk" -A dist-android "$out/res.zip"

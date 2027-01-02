@@ -43,7 +43,7 @@ export function AppBlocking({ state, focusing, choose }) {
           ? "Return to your timer when you open a selected app. Blocking stops on breaks."
           : ready
             ? "Selected apps bring you back to your timer. Pause or take a break to use them."
-            : "Allow usage access to detect selected apps and display over other apps to show the return prompt. Choose FocusGrove in Android Settings. Your list stays on this phone."}
+            : "Allow usage access to detect selected apps and display over other apps to show the return prompt. Choose KIT in Android Settings. Your list stays on this phone."}
       </p>
       <button className="soft wide" onClick={choose}>
         <ListPlus />

@@ -41,7 +41,7 @@
 }
 
 .light #theme {
-  background: #e9f3e7;
+  background: #e3d5ca;
 }
 #theme svg {
   width: 20px;
@@ -51,8 +51,5 @@
   background: #ffbe38;
 }
 .light #theme svg:first-child {
-  color: #163f2e;
-}
-.light .brand img {
-  content: url("/grove.svg");
+  color: #205d42;
 }

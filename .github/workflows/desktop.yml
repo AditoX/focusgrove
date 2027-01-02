@@ -40,16 +40,16 @@ jobs:
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           npm run desktop -- build --ci --target universal-apple-darwin --bundles app
           mkdir stage out
-          ditto src-tauri/target/universal-apple-darwin/release/bundle/macos/FocusGrove.app stage/FocusGrove.app
-          codesign --verify --deep --strict stage/FocusGrove.app
-          lipo stage/FocusGrove.app/Contents/MacOS/focusgrove -verify_arch arm64 x86_64
-          stage/FocusGrove.app/Contents/MacOS/focusgrove &
+          ditto src-tauri/target/universal-apple-darwin/release/bundle/macos/KIT.app stage/KIT.app
+          codesign --verify --deep --strict stage/KIT.app
+          lipo stage/KIT.app/Contents/MacOS/focusgrove -verify_arch arm64 x86_64
+          stage/KIT.app/Contents/MacOS/focusgrove &
           pid=$!
           sleep 4
           kill -0 "$pid"
           kill "$pid"
           ln -s /Applications stage/Applications
-          hdiutil create -volname FocusGrove -srcfolder stage -format UDZO out/FocusGrove-universal.dmg
+          hdiutil create -volname KIT -srcfolder stage -format UDZO out/FocusGrove-universal.dmg
           hdiutil verify out/FocusGrove-universal.dmg
       - if: runner.os == 'Windows'
         run: |

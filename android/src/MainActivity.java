@@ -187,7 +187,7 @@ public final class MainActivity extends Activity {
             } catch (IOException ignored) { }
             final String result = body;
             runOnUiThread(() -> loginResult(nonce, result));
-        }, "FocusGrove login").start();
+        }, "KIT login").start();
     }
 
     private final class Bridge {
@@ -200,7 +200,7 @@ public final class MainActivity extends Activity {
                 if (!visible) return;
                 try { browse("https://focusgrove-aditox.vercel.app/download/"); }
                 catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this, "Open FocusGrove in your browser.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "Open KIT in your browser.", Toast.LENGTH_LONG).show();
                 }
             });
         }
@@ -215,7 +215,7 @@ public final class MainActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://focusgrove-aditox.vercel.app/download/"));
             manager.notify(3, new Notification.Builder(MainActivity.this, "updates")
                 .setSmallIcon(R.drawable.timer).setAutoCancel(true)
-                .setContentTitle("FocusGrove update available")
+                .setContentTitle("KIT update available")
                 .setContentText("Tap to download Android " + release + ".")
                 .setContentIntent(PendingIntent.getActivity(MainActivity.this, 3, intent, PendingIntent.FLAG_IMMUTABLE))
                 .build());
@@ -229,7 +229,7 @@ public final class MainActivity extends Activity {
                 if (!visible) return;
                 try { browse("https://focusgrove-aditox.vercel.app/#verify-email"); }
                 catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this, "Open FocusGrove in your browser.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "Open KIT in your browser.", Toast.LENGTH_LONG).show();
                 }
             });
         }

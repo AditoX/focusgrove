@@ -15,6 +15,6 @@ if (install) {
   window.addEventListener("appinstalled", () => {
     install.hidden = true;
     document.querySelector("#instructions").textContent =
-      "FocusGrove is installed. Open it from your apps.";
+      "KIT is installed. Open it from your apps.";
   });
 }
