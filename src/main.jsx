@@ -710,9 +710,32 @@ function Dashboard({ user, pinned, setPinned }) {
       window.removeEventListener("focus", signal);
     };
   }, [timer]);
+  const needsShieldUpdate = shield?.error === "update" ||
+    (typeof shield?.version === "string" &&
+      shield.version.localeCompare("1.3.0", "en", { numeric: true }) < 0);
+  useEffect(() => {
+    if (!needsShieldUpdate || !notifications || !("Notification" in window) ||
+        Notification.permission !== "granted") return;
+    try {
+      if (read("shieldNotice", "") === "1.3.0") return;
+      const note = new Notification("Update KIT Focus Shield to 1.3.0", {
+        body: "Block YouTube Shorts during focus while keeping regular videos available. Click for update steps.",
+        tag: "kit-shield-1.3.0",
+        icon: "/icon-192.png",
+      });
+      note.onclick = () => {
+        window.focus();
+        open("shield");
+        note.close();
+      };
+      store("shieldNotice", "1.3.0");
+    } catch {
+      // The dashboard banner remains available without browser notifications.
+    }
+  }, [needsShieldUpdate, notifications]);
   const shieldError =
-    shield?.error === "update"
-      ? "Update Focus Shield and reload the extension."
+    needsShieldUpdate
+      ? "Update KIT Focus Shield to 1.3.0 for YouTube Shorts blocking."
       : shield?.error === "rules"
         ? "The browser couldn’t apply the blocking rules. Reload the extension."
         : shield?.error
@@ -1149,6 +1172,12 @@ function Dashboard({ user, pinned, setPinned }) {
         </div>
       </header>
       <main className="wrap">
+        {needsShieldUpdate && (
+          <div className="release-notice" role="status">
+            <span>Update KIT Focus Shield to 1.3.0 to block YouTube Shorts during focus.</span>
+            <button className="soft" onClick={() => open("shield")}>Update extension</button>
+          </div>
+        )}
         <div className="row heading" style={mobile && page === 4 ? {display:"none"} : undefined}>
           <h1>
             {page ? (
@@ -2076,7 +2105,7 @@ function ShieldSetup({ shield, error }) {
     <>
       <p>
         During focus, the desktop extension blocks Instagram and YouTube Shorts. With permission,
-        it also closes new Incognito or Private windows. WhatsApp and YouTube
+        it also closes new Incognito or Private windows. WhatsApp and regular YouTube videos
         stay available. Pausing or taking a break lifts the filter.
       </p>
       {error && <p role="alert">{error}</p>}
@@ -2095,7 +2124,7 @@ function ShieldSetup({ shield, error }) {
             Extract the ZIP. In Brave or Chrome, open Extensions and enable
             Developer mode. For a new install, choose Load unpacked and select
             the folder with manifest.json. To update, replace the files in the
-            existing folder and click Reload on KIT Shield. Then refresh
+            existing folder and click Reload on the Shield extension. Then refresh
             this page.
           </p>
         </>
