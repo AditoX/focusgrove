@@ -26,6 +26,7 @@ import {
   doc,
   onSnapshot,
   setDoc,
+  updateDoc,
   writeBatch,
   runTransaction,
   getDoc,
@@ -196,12 +197,14 @@ export async function leave(uid, id) {
 }
 export const score = (uid, id, data) =>
   setDoc(doc(db, "groups", id, "members", uid), data);
+export const pinRoom = (uid, id, pinned) =>
+  updateDoc(doc(db, "users", uid, "rooms", id), { pinned });
+
+export function watchMembers(id, receive, fail) {
+  return onSnapshot(collection(db, "groups", id, "members"), list(receive), fail);
+}
 export function watchGroup(id, dayStart, members, messages, fail) {
-  const a = onSnapshot(
-    collection(db, "groups", id, "members"),
-    list(members),
-    fail,
-  );
+  const a = watchMembers(id, members, fail);
   const b = onSnapshot(
     query(
       collection(db, "groups", id, "messages"),

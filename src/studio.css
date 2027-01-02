@@ -625,3 +625,9 @@
   transition: transform .2s ease;
 }
 .daily-group[open] summary svg:last-child { transform: rotate(90deg); }
+/* Keep the fixed sidebar logo anchored to the viewport during button transitions. */
+.studio .brand:enabled:is(:hover, :active),
+.studio .room-card .room-open:enabled:is(:hover, :active) {
+  transform: none;
+  box-shadow: none;
+}

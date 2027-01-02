@@ -5,6 +5,7 @@ import "./style.css";
 import { bindTheme } from "./theme";
 import Landscape from "./Landscape";
 import "./studio.css";
+import GroupList from "./GroupList";
 import MatrixTime from "./MatrixTime";
 import {
   Timer,
@@ -374,6 +375,7 @@ function Dashboard({ user, pinned, setPinned }) {
     week = weekOf(today),
     goal = profile.goal || 120,
     name = profile.name || user?.displayName?.slice(0, 32) || "Student";
+  const [showGroups, setShowGroups] = useState(true);
   const room = rooms.find((g) => g.id === selected) || rooms[0];
   const live = entries(timer, now),
     all = sessions.concat(live),
@@ -883,10 +885,12 @@ function Dashboard({ user, pinned, setPinned }) {
             modal === "join" ? f.value.trim().toUpperCase() : null,
           ),
         );
+        setShowGroups(false);
         go(2);
       } else if (modal === "leave") {
         await cloud.leave(uid, room.id);
         select("");
+        setShowGroups(true);
       } else if (modal === "account") {
         if (!f.name.trim()) throw Error("Choose a display name.");
         change({ name: f.name.trim() });
@@ -1062,7 +1066,7 @@ function Dashboard({ user, pinned, setPinned }) {
                 <button
                   className={page === i ? "chosen" : ""}
                   title={t} aria-label={t} aria-current={page === i ? "page" : undefined} key={t}
-                  onClick={() => go(i)}
+                  onClick={() => { if (i === 2) setShowGroups(true); go(i); }}
                 >
                   <I />
                   <span>{t}</span>
@@ -1225,7 +1229,7 @@ function Dashboard({ user, pinned, setPinned }) {
                   <h3>{room.name}</h3>
                   <small>Live daily leaderboard · Resets at midnight IST</small>
                   <Ranks daily rows={dailyRanked} uid={uid} />
-                  <button className="link" onClick={() => go(2)}>
+                  <button className="link" onClick={() => { setShowGroups(false); go(2); }}>
                     Open group chat <ArrowRight />
                   </button>
                 </>
@@ -1242,12 +1246,26 @@ function Dashboard({ user, pinned, setPinned }) {
           </>
         ) : page === 4 && mobile ? (
           <ScreenTimeReport />
+        ) : page === 2 && rooms.length > 0 && showGroups ? (
+          <GroupList
+            rooms={rooms}
+            now={now}
+            uid={uid}
+            action={groupAction}
+            fail={fail}
+            enter={(id) => { select(id); setShowGroups(false); }}
+          />
         ) : !room ? (
           <section className="card empty">
             <Empty action={groupAction} />
           </section>
         ) : (
           <>
+            {page === 2 && (
+              <button className="link group-back" onClick={() => setShowGroups(true)}>
+                <ChevronLeft /> All groups
+              </button>
+            )}
             <div className="row roombar">
               <select
                 aria-label="Study group"
@@ -1313,7 +1331,7 @@ function Dashboard({ user, pinned, setPinned }) {
                 <p>
                   Ranked by saved focus time. Resets Sunday at midnight IST.
                 </p>
-                <button className="link" onClick={() => go(2)}>
+                <button className="link" onClick={() => { setShowGroups(false); go(2); }}>
                   Open group chat <ArrowRight />
                 </button>
               </section>
