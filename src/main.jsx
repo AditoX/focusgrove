@@ -712,6 +712,7 @@ function Dashboard({ user, pinned, setPinned }) {
           : shield?.privateTab
             ? "Start focus in a regular window to activate blocking."
             : null;
+  const shieldStatus = shieldError ? "Check setup" : shield?.active ? "Active" : shield ? "Ready" : "Off";
   const hour = new Date(now + 19800000).getUTCHours();
   const modals = {
     goal: "Daily target",
@@ -1070,6 +1071,20 @@ function Dashboard({ user, pinned, setPinned }) {
             })}
           </nav>
           <div className="row account-actions">
+            {studio && (
+              <button
+                className="shield-status"
+                data-status={shieldStatus}
+                title={shieldError || "Focus shield · " + shieldStatus}
+                aria-label={"Focus shield · " + shieldStatus}
+                aria-haspopup="dialog"
+                onClick={() => open("shield")}
+              >
+                {shieldStatus === "Active" ? <ShieldCheck /> : <Shield />}
+                <span>Focus shield</span>
+                <strong aria-live="polite">{shieldStatus}</strong>
+              </button>
+            )}
             <ThemeToggle />
             {!mobile && !desktop && (
               <a
@@ -1189,46 +1204,7 @@ function Dashboard({ user, pinned, setPinned }) {
                     Open in browser
                   </button>
                 </section>
-              ) : (
-                <section className="card shield">
-                  <div className="row">
-                    <h2>
-                      <ShieldCheck />
-                      Focus shield
-                    </h2>
-                    <span
-                      className={
-                        "badge " + (shield && !shieldError ? "ok" : "")
-                      }
-                    >
-                      {shieldError
-                        ? "Check setup"
-                        : shield?.active
-                          ? "Active"
-                          : shield
-                            ? "Ready"
-                            : "Off"}
-                    </span>
-                  </div>
-                  {(!shield?.active || shieldError) && (
-                    <p>
-                      {shieldError ||
-                        (shield
-                          ? shield.private
-                            ? "Focus sessions block Instagram and close new Incognito windows."
-                            : "Focus sessions block Instagram. Enable Incognito access to close new private windows."
-                          : running && !timer.rest
-                            ? "Timer running without a shield connection. Check the extension and refresh."
-                            : "Set up Instagram blocking and Incognito protection during focus.")}
-                    </p>
-                  )}
-                  <button className="soft wide" onClick={() => open("shield")}>
-                    <Shield />
-                    {shield ? "Manage shield" : "Set up shield"}
-                    <ChevronRight />
-                  </button>
-                </section>
-              )}
+              ) : null}
             </aside>
             <Week {...{ all, today, week, goal }} more={() => go(1)} />
             <section className="card groups">

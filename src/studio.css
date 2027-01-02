@@ -107,13 +107,10 @@
   grid-column: 2;
 }
 .studio .groups {
-  grid-column: 1;
+  grid-column: 1 / -1;
   grid-row: 3;
 }
-.studio .shield {
-  grid-column: 2;
-  grid-row: 3;
-}
+
 .studio .grid .scene:not(.large) {
   min-height: 390px;
   margin: 0;
@@ -371,7 +368,7 @@
   .studio .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .studio .grid > *:is(.scene, .week, .groups, .shield, .goal, .compact) {
+  .studio .grid > *:is(.scene, .week, .groups, .goal, .compact) {
     grid-row: auto;
     grid-column: auto;
   }
@@ -571,4 +568,46 @@
   .studio body {
     padding-bottom: 82px;
   }
+}
+
+.studio .shield-status {
+  --indicator: #97928c;
+  background: var(--panel);
+  color: inherit;
+  min-height: 41px;
+  padding: 0 15px;
+  gap: 8px;
+  border-radius: 24px;
+  font-size: 13px;
+}
+.shield-status[data-status="Ready"] { --indicator: #da893c; }
+.shield-status[data-status="Active"] { --indicator: #39ac75; }
+.shield-status[data-status="Check setup"] { --indicator: #e66449; }
+.shield-status strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.shield-status strong::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--indicator);
+}
+@media (max-width: 690px) {
+  .shield-status span { display: none; }
+  .studio .shield-status { padding: 0 10px; gap: 5px; }
+}
+@media (max-width: 520px) {
+  .studio .shield-status { position: relative; padding: 0; width: 34px; min-height: 34px; }
+  .shield-status strong { position: absolute; top: 4px; right: 3px; font-size: 0; gap: 0; }
+  .shield-status strong::before { box-shadow: 0 0 0 2px var(--panel); }
+  .studio .account-actions { gap: 4px; }
+  .studio .brand img { display: none; }
+}
+@media (max-width: 390px) {
+  .studio .brand span { display: none; }
+  .studio .brand img { display: block; }
 }
