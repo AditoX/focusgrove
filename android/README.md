@@ -1,22 +1,22 @@
-# FocusGrove for Android
+# KIT for Android
 
 The Android build bundles the dashboard, offline artwork and Firebase client. It uses the phone's Android System WebView, so keep WebView updated. Android 8 or newer is required.
 
 ## Build
 
-Install Android SDK platform 36, build tools 36.0.0, a JDK, Node.js, OpenSSL and zip. Set ANDROID_HOME to the SDK directory and run these commands at the repository root.
+Install Android SDK platform 36, build tools 35.0.0 and 36.0.0, JDK 21, Gradle 8.11.1, Node.js and OpenSSL. Set GRADLE_BIN if Gradle is outside PATH. Set ANDROID_HOME to the SDK directory and run these commands at the repository root.
 
 ```sh
 npm ci
 npm run apk
 ```
 
-The signed artifact is `android/build/FocusGrove.apk`. The first build creates the signing key and password under `~/.local/share/focusgrove-android` unless FOCUSGROVE_KEYS specifies another directory. Back up both files privately. Updates need the same key and a higher versionCode in AndroidManifest.xml.
+The signed artifact is `android/build/FocusGrove.apk`. The first build creates the signing key and password under `~/.local/share/focusgrove-android` unless FOCUSGROVE_KEYS specifies another directory. Back up both files privately. Updates need the same key and a higher versionCode in android/build.gradle.
 
 ## Try the blocker
 
 1. Open App blocking below the timer, choose apps and save the selection.
-2. Select FocusGrove under Usage access and Display over other apps in Android Settings. Both permissions are optional for using the study timer.
+2. Select KIT under Usage access and Display over other apps in Android Settings. Both permissions are optional for using the study timer.
 3. Start a Pomodoro or Focus timer. Opening a chosen app displays a return card. If Android prevents automatic return, tap the card.
 4. Pause the timer, end the session, start a break, or clear the selection to stop blocking.
 

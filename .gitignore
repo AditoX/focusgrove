@@ -17,3 +17,6 @@ dist-android/
 *.jks
 
 supabase/.temp/
+
+android/.gradle/
+android/local.properties

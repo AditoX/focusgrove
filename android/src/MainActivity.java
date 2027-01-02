@@ -19,6 +19,12 @@ import java.util.*;
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private void tokenReady() {
+        if (!isDestroyed()) web.evaluateJavascript("window.dispatchEvent(new Event('kit-token'))", null);
+    }
+    private final BroadcastReceiver tokenReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) { tokenReady(); }
+    };
     private boolean visible;
     private volatile LoginServer login;
     private volatile boolean failed;
@@ -36,6 +42,9 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new LocalClient());
         web.addJavascriptInterface(new Bridge(), "FocusGroveAndroid");
         setContentView(web);
+        IntentFilter filter=new IntentFilter("app.focusgrove.mobile.NEW_TOKEN");
+        if(Build.VERSION.SDK_INT>=33) registerReceiver(tokenReceiver,filter,Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(tokenReceiver,filter);
         Window window = getWindow();
         window.setStatusBarColor(Color.BLACK);
         window.setNavigationBarColor(Color.BLACK);
@@ -107,6 +116,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         closeLogin();
+        unregisterReceiver(tokenReceiver);
         web.removeJavascriptInterface("FocusGroveAndroid");
         web.destroy();
         super.onDestroy();
@@ -191,6 +201,23 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public String pushToken() {
+            return getSharedPreferences("push",0).getString("token","");
+        }
+        @JavascriptInterface public void pushAccount(String uid) {
+            SharedPreferences prefs=getSharedPreferences("push",0);
+            if(!uid.equals(prefs.getString("uid","")))getSystemService(NotificationManager.class).cancelAll();
+            prefs.edit().putString("uid",uid).apply();
+            com.google.firebase.messaging.FirebaseMessaging client=com.google.firebase.messaging.FirebaseMessaging.getInstance();
+            client.setAutoInitEnabled(!uid.isEmpty());
+            if(uid.isEmpty())return;
+            client.getToken().addOnSuccessListener(token->{
+                if(!token.equals(pushToken())){
+                    prefs.edit().putString("token",token).apply();
+                    tokenReady();
+                }
+            });
+        }
         @JavascriptInterface public String version() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
             catch (PackageManager.NameNotFoundException ignored) { return ""; }
