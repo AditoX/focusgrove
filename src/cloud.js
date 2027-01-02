@@ -31,6 +31,7 @@ import {
   getDoc,
   deleteDoc,
   query,
+  where,
   orderBy,
   limit,
   serverTimestamp,
@@ -195,7 +196,7 @@ export async function leave(uid, id) {
 }
 export const score = (uid, id, data) =>
   setDoc(doc(db, "groups", id, "members", uid), data);
-export function watchGroup(id, members, messages, fail) {
+export function watchGroup(id, dayStart, members, messages, fail) {
   const a = onSnapshot(
     collection(db, "groups", id, "members"),
     list(members),
@@ -204,6 +205,7 @@ export function watchGroup(id, members, messages, fail) {
   const b = onSnapshot(
     query(
       collection(db, "groups", id, "messages"),
+      where("at", ">=", dayStart),
       orderBy("at", "desc"),
       limit(80),
     ),

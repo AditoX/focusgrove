@@ -152,7 +152,7 @@ function ThemeToggle() {
   );
 }
 function ReleaseNotice() {
-  const noticeId = "android-1.2.2";
+  const noticeId = "android-1.2.3";
   const [visible, setVisible] = useState(
     () => read("hiddenDesktopNotice", "") !== noticeId,
   );
@@ -160,7 +160,7 @@ function ReleaseNotice() {
   return (
     <aside className="release-notice" role="status">
       <a href="/download/">
-        Update FocusGrove for Android to sync your web timer and block selected apps on your phone.
+        Update FocusGrove for Android to clear group chats daily at midnight IST.
       </a>
       <Icon
         title="Dismiss app update"
@@ -615,6 +615,7 @@ function Dashboard({ user, pinned, setPinned }) {
     if (room)
       return cloud.watchGroup(
         room.id,
+        new Date(START + today * DAY),
         setMembers,
         (rows) => {
           if (knownMessages.current) {
@@ -656,7 +657,7 @@ function Dashboard({ user, pinned, setPinned }) {
         },
         fail,
       );
-  }, [room?.id]);
+  }, [room?.id, today]);
   useEffect(() => {
     if (timerReady && running && !left) {
       finish(true);
@@ -2051,8 +2052,7 @@ function Chat({ messages, members, uid, room, fail }) {
         {room.name}
       </h2>
       <p>
-        {members.length} {members.length === 1 ? "member" : "members"} · Group
-        chat
+        {members.length} {members.length === 1 ? "member" : "members"} · Chat clears at midnight IST
       </p>
       <div className="messages" ref={list}>
         {!messages.length && <p>What are you working on today?</p>}
