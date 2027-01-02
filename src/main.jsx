@@ -152,7 +152,7 @@ function ThemeToggle() {
   );
 }
 function ReleaseNotice() {
-  const noticeId = "android-1.2.3";
+  const noticeId = "android-1.3.0";
   const [visible, setVisible] = useState(
     () => read("hiddenDesktopNotice", "") !== noticeId,
   );
