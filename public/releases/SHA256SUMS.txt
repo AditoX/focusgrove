@@ -1,3 +1,3 @@
 b96bc7b1157047ead438605113b77eda0cbdc5facbf15383795858ebcbedd30b  KIT-Android.apk
 1682622cd250219e5d15d5c79f8679841831a0c08548d776ffbfe35a67b02bc0  KIT-universal.dmg
-6c13dd3ecbee6ecae97f5c605de1ded80bed054f2c3b1b213ba1aceeb88ca5d6  KIT-x64-setup.exe
+9eac7d4ac350e8221088b7ce9be99c051d83e5c4a9cf03831a0bf656e1c7ef34  KIT-x64-setup.exe

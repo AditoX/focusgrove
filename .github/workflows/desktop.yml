@@ -5,7 +5,7 @@ on:
       platform:
         description: Build all installers or one platform
         type: choice
-        options: [all, macos-15, windows-2025, ubuntu-22.04]
+        options: [all, macos-latest, macos-15, windows-2025, ubuntu-22.04]
         default: all
 permissions:
   contents: read
