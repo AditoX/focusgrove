@@ -13,6 +13,8 @@ import java.util.*;
 
 public final class FocusService extends Service {
     static volatile boolean active;
+    static FocusService instance;
+    private boolean sync;
     private final Handler main = new Handler(Looper.getMainLooper());
     private long deadline, elapsedDeadline, start, lastEvent;
     private Set<String> apps;
@@ -58,13 +60,20 @@ public final class FocusService extends Service {
 
     @Override public IBinder onBind(Intent intent) { return null; }
     @Override public int onStartCommand(Intent intent, int flags, int id) {
+        instance = this;
+        configure(intent.getLongExtra("until", 0), intent.getBooleanExtra("sync", false));
+        return START_NOT_STICKY;
+    }
+    void configure(long until, boolean standby) {
         long now = System.currentTimeMillis();
-        deadline = intent.getLongExtra("until", 0);
+        sync = standby;
+        deadline = until;
         elapsedDeadline = SystemClock.elapsedRealtime() + Math.min(14400000L, deadline - now);
         apps = selected(this);
         Notification.Builder note = notification(this, true).setOngoing(true)
             .setContentTitle("FocusGrove · App blocking on").setContentText("Open your timer to pause")
             .setWhen(deadline).setUsesChronometer(true).setChronometerCountDown(true);
+        if (deadline <= now) note.setContentTitle("FocusGrove · Timer sync ready").setContentText("Waiting for a focus session").setUsesChronometer(false).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 31)
             note.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         startForeground(1, note.build());
@@ -72,11 +81,10 @@ public final class FocusService extends Service {
         windows = getSystemService(WindowManager.class);
         main.removeCallbacksAndMessages(null);
         clear();
-        start = now;
-        lastEvent = now - 1;
-        active = true;
-        poll();
-        return START_NOT_STICKY;
+        start = now - 5000;
+        lastEvent = start - 1;
+        active = deadline > now;
+        if (active) poll();
     }
 
     private boolean valid() {
@@ -89,7 +97,8 @@ public final class FocusService extends Service {
     }
     private void poll() {
         if (!valid()) {
-            stopSelf();
+            if (sync && allowed(this) && !selected(this).isEmpty()) configure(0, true);
+            else stopSelf();
             return;
         }
         if (unlocked()) {
@@ -169,6 +178,7 @@ public final class FocusService extends Service {
         handled = false;
     }
     @Override public void onDestroy() {
+        instance = null;
         active = false;
         main.removeCallbacksAndMessages(null);
         clear();

@@ -400,7 +400,7 @@ function Dashboard({ user, pinned, setPinned }) {
   // Publish the baseline and interval once. Each viewer advances the clock locally.
   const focusStart = timer.rest ? 0 : timer.started;
   const focusEnd = focusStart ? focusStart + timer.left * 1000 : 0;
-  const blocking = useAppBlocking(focusEnd);
+  const blocking = useAppBlocking(focusEnd, !!uid);
   const dailySeconds = Math.min(
     86400,
     total(sessions, today) + total(entries(timer, focusStart || now), today),

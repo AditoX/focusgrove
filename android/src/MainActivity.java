@@ -274,15 +274,20 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> FocusService.alert(MainActivity.this, title, body));
         }
         @JavascriptInterface public void session(long until) {
+            syncSession(until, false);
+        }
+        @JavascriptInterface public void syncSession(long until, boolean signedIn) {
             runOnUiThread(() -> {
                 Intent service = new Intent(MainActivity.this, FocusService.class);
                 failed = false;
                 long remaining = until - System.currentTimeMillis();
-                if (remaining <= 0 || remaining > 14400000 || !FocusService.allowed(MainActivity.this)
+                if ((!signedIn && remaining <= 0) || remaining > 14400000 || !FocusService.allowed(MainActivity.this)
                         || FocusService.selected(MainActivity.this).isEmpty()) {
                     stopService(service);
+                } else if (FocusService.instance != null) {
+                    FocusService.instance.configure(until, signedIn);
                 } else if (visible) {
-                    try { startForegroundService(service.putExtra("until", until)); }
+                    try { startForegroundService(service.putExtra("until", until).putExtra("sync", signedIn)); }
                     catch (RuntimeException e) { failed = true; }
                 }
             });

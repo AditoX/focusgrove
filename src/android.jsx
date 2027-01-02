@@ -6,12 +6,13 @@ export const mobile =
 const getStatus = () => JSON.parse(mobile.status());
 
 // Keep the service in sync even when another dashboard tab is showing.
-export function useAppBlocking(end) {
+export function useAppBlocking(end, signedIn) {
   const [state, setState] = useState(() => mobile && getStatus());
   useEffect(() => {
     if (!mobile) return;
     function refresh() {
-      mobile.session(end);
+      if (mobile.syncSession) mobile.syncSession(end, signedIn);
+      else mobile.session(end);
       setState(getStatus());
     }
     refresh();
@@ -21,7 +22,7 @@ export function useAppBlocking(end) {
       window.removeEventListener("grovechange", refresh);
       clearInterval(id);
     };
-  }, [end]);
+  }, [end, signedIn]);
   return state;
 }
 
